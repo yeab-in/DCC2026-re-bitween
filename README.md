@@ -1,2 +1,2 @@
-# DCC2026-re-bitween
+# DCC2026-re:bitween
 데이터 크리에이터 캠프 예선전 미션 해결 코드입니다.
