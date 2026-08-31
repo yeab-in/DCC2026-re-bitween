@@ -144,11 +144,12 @@ def print_result(result: dict):
 # 아래는 실제 사용 예시. 팀원 각자 pred_path만 본인 파일 경로로 바꿔서 실행하면 됨.
 # ============================================================================
 
-gt_path = "/content/mission3_data/processed/val.csv"
-pred_path = "/content/mission3_data/processed/my_pred.csv"  # ← 각자 본인 예측 결과 경로로 수정
+if __name__ == "__main__":
+    gt_path = "/content/mission3_data/processed/val.csv"
+    pred_path = "/content/mission3_data/processed/my_pred.csv"
 
-gt_df = pd.read_csv(gt_path)
-pred_df = pd.read_csv(pred_path)
+    gt_df = pd.read_csv(gt_path)
+    pred_df = pd.read_csv(pred_path)
 
-result = compute_macro_f1(gt_df, pred_df)
-print_result(result)
+    result = compute_macro_f1(gt_df, pred_df)
+    print_result(result)
