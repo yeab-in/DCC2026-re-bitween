@@ -30,7 +30,6 @@ def main() -> None:
 
     checkpoint_dir = Path(args.ckpt_path)
     metadata = json.loads((checkpoint_dir / "metadata.json").read_text(encoding="utf-8"))
-    model = joblib.load(checkpoint_dir / "random_forest.ckpt")
     records = process_directory(args.label_dir)
     ids = [record["label_file"] for record in records]
     texts = [record["text"] for record in records]
@@ -39,7 +38,29 @@ def main() -> None:
         metadata["chunk_chars"], metadata["overlap_chars"], metadata["pooling"],
         cache_dir=None, device=args.device,
     )
-    result = make_prediction_frame(ids, model.predict(features))
+    model_type = metadata.get("model_type", "random_forest")
+    checkpoint_file = metadata.get("checkpoint_file", "random_forest.ckpt")
+    if model_type == "mlp":
+        import numpy as np
+        import torch
+        from train_mlp import SymptomMLP
+
+        model = SymptomMLP(
+            metadata["input_size"], metadata["hidden_size"], metadata["dropout"]
+        )
+        model.load_state_dict(torch.load(checkpoint_dir / checkpoint_file, map_location="cpu"))
+        model.eval()
+        probabilities = []
+        with torch.no_grad():
+            for start in range(0, len(features), args.batch_size):
+                batch = torch.from_numpy(features[start:start + args.batch_size]).float()
+                probabilities.append(torch.sigmoid(model(batch)).numpy())
+        probability = np.concatenate(probabilities)
+        prediction = (probability >= np.asarray(metadata["thresholds"])).astype(np.uint8)
+    else:
+        model = joblib.load(checkpoint_dir / checkpoint_file)
+        prediction = model.predict(features)
+    result = make_prediction_frame(ids, prediction)
 
     # Official PDF names the columns "label file name" and "symptom".
     result = result.rename(columns={"label_file": "label file name", "symptom_str": "symptom"})

@@ -84,6 +84,8 @@ def main() -> None:
     joblib.dump(final_model, output_dir / "random_forest.ckpt", compress=3)
 
     metadata = {
+        "model_type": "random_forest",
+        "checkpoint_file": "random_forest.ckpt",
         "embedding_model": args.model_name,
         "chunk_chars": args.chunk_chars,
         "overlap_chars": args.overlap_chars,

@@ -4,6 +4,10 @@
 RandomForest를 학습하는 멀티라벨 모델입니다. 공식 Validation은 학습이나 임계값 조정에
 사용하지 않습니다. 임계값은 `train.csv`의 내부 multilabel-stratified dev split에서 정합니다.
 
+동일 임베딩으로 RandomForest, Logistic Regression, 멀티라벨 MLP를 비교했으며 현재 최고
+모델은 MLP입니다. 공식 Validation Macro F1은 RF 0.4344, Logistic Regression 0.4638,
+MLP 0.4741입니다.
+
 ## 학습과 평가
 
 Colab GPU 런타임에서 저장소 루트를 현재 경로로 둔 뒤 실행합니다.
@@ -24,19 +28,24 @@ python nlp/mission3/train.py \
 - `metadata.json`: 임베딩/청크/pooling/클래스 설정
 - `val_predictions.csv`: 공통 평가 스크립트 형식 (`label_file`, `symptom_str`)
 
+추가 비교 모델은 `train_linear.py`와 `train_mlp.py`로 실행한다. 두 스크립트도 동일한
+임베딩 캐시를 재사용하므로 최초 임베딩 이후에는 빠르게 학습된다.
+
 ## 공식 추론
 
 ```bash
 python nlp/mission3/inference.py \
   --audio_dir /path/to/wav \
   --label_dir /path/to/json \
-  --ckpt_path nlp/mission3/artifacts/sentence_rf \
+  --ckpt_path nlp/mission3/artifacts/sentence_mlp \
   --output outputs/mission3.csv \
   --device cuda
 ```
 
 Mission 3 규정에 따라 `--audio_dir`은 실제로 사용하지 않으며, JSON의 전사 `text`만 입력으로
-사용합니다. 공식 PDF 형식에 맞춰 결과 컬럼은 `label file name`, `symptom`으로 저장합니다.
+사용합니다. `inference.py`는 metadata의 모델 유형을 읽어 RF, Logistic Regression, MLP를
+모두 불러올 수 있습니다. 공식 PDF 형식에 맞춰 결과 컬럼은 `label file name`, `symptom`으로
+저장합니다.
 
 ## 설계 메모
 
