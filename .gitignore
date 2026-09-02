@@ -203,6 +203,12 @@ cython_debug/
 # Temporary file for partial code execution
 tempCodeRunnerFile.py
 
+# DCC data/model artifacts (large or restricted files)
+data/
+nlp/mission3/artifacts/
+nlp/mission3/cache/
+nlp/mission3/outputs/
+
 # Ruff stuff:
 .ruff_cache/
 
