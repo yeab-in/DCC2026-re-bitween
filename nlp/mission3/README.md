@@ -4,9 +4,9 @@
 RandomForest를 학습하는 멀티라벨 모델입니다. 공식 Validation은 학습이나 임계값 조정에
 사용하지 않습니다. 임계값은 `train.csv`의 내부 multilabel-stratified dev split에서 정합니다.
 
-동일 임베딩으로 RandomForest, Logistic Regression, 멀티라벨 MLP를 비교했으며 현재 최고
-모델은 MLP입니다. 공식 Validation Macro F1은 RF 0.4344, Logistic Regression 0.4638,
-MLP 0.4741입니다.
+먼저 동일한 MiniLM 임베딩으로 RandomForest, Logistic Regression, 멀티라벨 MLP를 비교한
+결과 MLP가 가장 높았습니다. 이후 MLP 설정을 유지하고 임베딩만 한국어 특화
+`jhgan/ko-sroberta-multitask`로 교체하여 공식 Validation Macro F1 **0.5570**을 달성했습니다.
 
 ## 학습과 평가
 
@@ -37,7 +37,7 @@ python nlp/mission3/train.py \
 python nlp/mission3/inference.py \
   --audio_dir /path/to/wav \
   --label_dir /path/to/json \
-  --ckpt_path nlp/mission3/artifacts/sentence_mlp \
+  --ckpt_path nlp/mission3/artifacts/sentence_mlp_kosroberta \
   --output outputs/mission3.csv \
   --device cuda
 ```
@@ -49,7 +49,8 @@ Mission 3 규정에 따라 `--audio_dir`은 실제로 사용하지 않으며, JS
 
 ## 설계 메모
 
-- 기본 임베딩: `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`
+- 기준 임베딩: `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`
+- 현재 최고 임베딩: `jhgan/ko-sroberta-multitask`
 - 700자 청크, 100자 overlap
 - 청크 임베딩의 mean과 max를 연결한 문서 벡터
 - 클래스 불균형 대응: `balanced_subsample`

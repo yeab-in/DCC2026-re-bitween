@@ -5,6 +5,7 @@
 | baseline-01 | paraphrase-multilingual-MiniLM-L12-v2 | mean+max | 500 trees, leaf=2 | 0.4333 | 0.4344 | seed=42, 2026-09-02 전체 실행 |
 | baseline-02 | paraphrase-multilingual-MiniLM-L12-v2 | mean+max | 증상별 Logistic Regression | 0.4636 | 0.4638 | 클래스별 C/임계값 선택 |
 | baseline-03 | paraphrase-multilingual-MiniLM-L12-v2 | mean+max | MLP 768-256-9 | 0.4728 | **0.4741** | epoch 28, 전체 train 재학습 |
+| experiment-04 | jhgan/ko-sroberta-multitask | mean+max | MLP 1536-256-9 | **0.5451** | **0.5570** | epoch 33, 전체 train 재학습 |
 
 ## baseline-01 공식 Validation 클래스별 F1
 
@@ -16,7 +17,14 @@
 
 - 동일 임베딩에서 Logistic Regression은 RF보다 Macro F1이 0.0294 높았다.
 - 멀티라벨 MLP는 RF보다 0.0397, Logistic Regression보다 0.0103 높았다.
-- 현재 최종 후보는 `baseline-03` MLP이다.
+- 한국어 특화 Ko-SRoBERTa로 임베딩을 교체하자 Macro F1이 0.0829 향상됐다.
+- 현재 최종 후보는 `experiment-04` Ko-SRoBERTa + MLP이다.
+
+## experiment-04 공식 Validation 클래스별 F1
+
+| 고열 | 구토 | 두통 | 복통 | 어지러움 | 열상 | 오심 | 전신쇠약 | 호흡곤란 |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0.5979 | 0.4740 | 0.3846 | 0.7224 | 0.5706 | 0.8053 | 0.3519 | 0.5244 | 0.5816 |
 
 ## baseline-03 공식 Validation 클래스별 F1
 
