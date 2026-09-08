@@ -7,15 +7,12 @@ import json
 import sys
 from pathlib import Path
 
-import joblib
-
 HERE = Path(__file__).resolve().parent
 PREPROCESS_DIR = HERE.parent / "preprocess"
 sys.path.insert(0, str(PREPROCESS_DIR))
 
 from preprocess import process_directory  # noqa: E402
 from data_utils import make_prediction_frame  # noqa: E402
-from embedding import encode_documents  # noqa: E402
 
 
 def main() -> None:
@@ -33,33 +30,27 @@ def main() -> None:
     records = process_directory(args.label_dir)
     ids = [record["label_file"] for record in records]
     texts = [record["text"] for record in records]
-    features = encode_documents(
-        texts, ids, metadata["embedding_model"], args.batch_size,
-        metadata["chunk_chars"], metadata["overlap_chars"], metadata["pooling"],
-        cache_dir=None, device=args.device,
-    )
-    model_type = metadata.get("model_type", "random_forest")
-    checkpoint_file = metadata.get("checkpoint_file", "random_forest.ckpt")
-    if model_type == "mlp":
-        import numpy as np
-        import torch
-        from train_mlp import SymptomMLP
+    if metadata.get("model_type") != "transformer":
+        raise ValueError("Only the Kc-ELECTRA Transformer checkpoint is supported")
+    import numpy as np
+    import torch
+    from torch.utils.data import DataLoader
+    from transformers import AutoModelForSequenceClassification, AutoTokenizer
+    from train_transformer import ChunkDataset, aggregate_probabilities, tokenize_documents
 
-        model = SymptomMLP(
-            metadata["input_size"], metadata["hidden_size"], metadata["dropout"]
-        )
-        model.load_state_dict(torch.load(checkpoint_dir / checkpoint_file, map_location="cpu"))
-        model.eval()
-        probabilities = []
-        with torch.no_grad():
-            for start in range(0, len(features), args.batch_size):
-                batch = torch.from_numpy(features[start:start + args.batch_size]).float()
-                probabilities.append(torch.sigmoid(model(batch)).numpy())
-        probability = np.concatenate(probabilities)
-        prediction = (probability >= np.asarray(metadata["thresholds"])).astype(np.uint8)
-    else:
-        model = joblib.load(checkpoint_dir / checkpoint_file)
-        prediction = model.predict(features)
+    device = torch.device(args.device or ("cuda" if torch.cuda.is_available() else "cpu"))
+    tokenizer = AutoTokenizer.from_pretrained(checkpoint_dir)
+    model = AutoModelForSequenceClassification.from_pretrained(checkpoint_dir).to(device)
+    encodings, mapping = tokenize_documents(
+        tokenizer, texts, metadata["max_length"], metadata["stride"]
+    )
+    loader = DataLoader(
+        ChunkDataset(encodings, mapping), batch_size=args.batch_size, shuffle=False
+    )
+    probability = aggregate_probabilities(
+        model, loader, len(texts), device, metadata["pooling"]
+    )
+    prediction = (probability >= np.asarray(metadata["thresholds"])).astype(np.uint8)
     result = make_prediction_frame(ids, prediction)
 
     # Official PDF names the columns "label file name" and "symptom".
