@@ -19,7 +19,7 @@ from iterstrat.ml_stratifiers import MultilabelStratifiedShuffleSplit
 from sklearn.metrics import f1_score
 from torch import nn
 from torch.utils.data import DataLoader, Dataset
-from transformers import AutoModelForSequenceClassification, AutoTokenizer
+from transformers import AutoModelForSequenceClassification, AutoTokenizer, get_linear_schedule_with_warmup
 
 from config import DEFAULT_RANDOM_STATE, TARGET_SYMPTOMS
 from data_utils import encode_labels, make_prediction_frame, read_dataset, validate_prediction_frame
@@ -41,6 +41,28 @@ class ChunkDataset(Dataset):
         if self.labels is not None:
             item["labels"] = torch.tensor(self.labels[self.document_indices[index]]).float()
         return item
+
+
+class AsymmetricLoss(nn.Module):
+    """Asymmetric focal loss for imbalanced multilabel classification."""
+
+    def __init__(self, gamma_negative=4.0, gamma_positive=1.0, clip=0.05):
+        super().__init__()
+        self.gamma_negative = gamma_negative
+        self.gamma_positive = gamma_positive
+        self.clip = clip
+
+    def forward(self, logits, targets):
+        positive = torch.sigmoid(logits)
+        negative = 1.0 - positive
+        if self.clip:
+            negative = (negative + self.clip).clamp(max=1.0)
+        log_likelihood = targets * torch.log(positive.clamp_min(1e-8))
+        log_likelihood += (1.0 - targets) * torch.log(negative.clamp_min(1e-8))
+        probability_true = targets * positive + (1.0 - targets) * negative
+        gamma = targets * self.gamma_positive + (1.0 - targets) * self.gamma_negative
+        weight = torch.pow(1.0 - probability_true, gamma)
+        return -(weight * log_likelihood).mean()
 
 
 def tokenize_documents(tokenizer, texts, max_length, stride):
@@ -97,6 +119,18 @@ def main():
     parser.add_argument("--learning_rate", type=float, default=2e-5)
     parser.add_argument("--weight_decay", type=float, default=0.01)
     parser.add_argument("--pooling", choices=["mean", "max"], default="max")
+    parser.add_argument("--freeze_layers", type=int, default=0,
+                        help="Freeze embeddings and this many lower encoder layers")
+    parser.add_argument("--warmup_ratio", type=float, default=0.1)
+    parser.add_argument("--loss", choices=["weighted_bce", "asymmetric"], default="weighted_bce")
+    parser.add_argument("--gamma_negative", type=float, default=4.0)
+    parser.add_argument("--gamma_positive", type=float, default=1.0)
+    parser.add_argument("--asl_clip", type=float, default=0.05)
+    parser.add_argument("--pos_weight_power", type=float, default=1.0,
+                        help="Exponent applied to negative/positive ratio for weighted BCE")
+    parser.add_argument("--focus_class", choices=TARGET_SYMPTOMS,
+                        help="Optimize one label using a balanced Training subset")
+    parser.add_argument("--focus_negative_ratio", type=float, default=1.5)
     parser.add_argument("--device", default="auto")
     parser.add_argument("--max_train_rows", type=int, help="Only for smoke tests")
     args = parser.parse_args()
@@ -120,6 +154,20 @@ def main():
         n_splits=1, test_size=0.2, random_state=DEFAULT_RANDOM_STATE
     )
     train_indices, dev_indices = next(splitter.split(frame, labels))
+    if args.focus_class:
+        focus_index = TARGET_SYMPTOMS.index(args.focus_class)
+        positive_indices = train_indices[labels[train_indices, focus_index] == 1]
+        negative_indices = train_indices[labels[train_indices, focus_index] == 0]
+        rng = np.random.default_rng(DEFAULT_RANDOM_STATE)
+        negative_count = min(len(negative_indices), int(len(positive_indices) * args.focus_negative_ratio))
+        train_indices = np.concatenate([
+            positive_indices,
+            rng.choice(negative_indices, size=negative_count, replace=False),
+        ])
+        rng.shuffle(train_indices)
+        print(f"focus={args.focus_class}; positives={len(positive_indices)} negatives={negative_count}")
+    else:
+        focus_index = None
 
     tokenizer = AutoTokenizer.from_pretrained(args.model_name)
     model = AutoModelForSequenceClassification.from_pretrained(
@@ -127,6 +175,19 @@ def main():
         num_labels=len(TARGET_SYMPTOMS),
         problem_type="multi_label_classification",
     ).to(device)
+    if args.freeze_layers:
+        base = model.base_model
+        for parameter in base.embeddings.parameters():
+            parameter.requires_grad = False
+        layers = base.encoder.layer
+        if args.freeze_layers > len(layers):
+            raise ValueError(f"freeze_layers={args.freeze_layers}, encoder only has {len(layers)} layers")
+        for layer in layers[:args.freeze_layers]:
+            for parameter in layer.parameters():
+                parameter.requires_grad = False
+        trainable = sum(parameter.numel() for parameter in model.parameters() if parameter.requires_grad)
+        total = sum(parameter.numel() for parameter in model.parameters())
+        print(f"frozen lower layers={args.freeze_layers}; trainable={trainable:,}/{total:,}")
     train_encodings, train_mapping = tokenize_documents(
         tokenizer, frame.iloc[train_indices]["text"].tolist(), args.max_length, args.stride
     )
@@ -145,11 +206,22 @@ def main():
 
     positives = train_labels.sum(axis=0)
     negatives = len(train_labels) - positives
-    criterion = nn.BCEWithLogitsLoss(
-        pos_weight=torch.from_numpy(negatives / np.maximum(positives, 1)).float().to(device)
-    )
+    if args.loss == "asymmetric":
+        criterion = AsymmetricLoss(args.gamma_negative, args.gamma_positive, args.asl_clip)
+    else:
+        criterion = nn.BCEWithLogitsLoss(
+            pos_weight=torch.from_numpy(
+                np.power(negatives / np.maximum(positives, 1), args.pos_weight_power)
+            ).float().to(device)
+        )
     optimizer = torch.optim.AdamW(
         model.parameters(), lr=args.learning_rate, weight_decay=args.weight_decay
+    )
+    total_steps = len(train_loader) * args.epochs
+    scheduler = get_linear_schedule_with_warmup(
+        optimizer,
+        num_warmup_steps=int(total_steps * args.warmup_ratio),
+        num_training_steps=total_steps,
     )
     best_score, best_state, best_thresholds, best_epoch = -1.0, None, None, 0
     for epoch in range(1, args.epochs + 1):
@@ -161,19 +233,33 @@ def main():
             inputs = {key: value.to(device) for key, value in batch.items()}
             optimizer.zero_grad()
             logits = model(**inputs).logits
-            loss = criterion(logits, targets)
+            if focus_index is None:
+                loss = criterion(logits, targets)
+            else:
+                loss = nn.functional.binary_cross_entropy_with_logits(
+                    logits[:, focus_index], targets[:, focus_index]
+                )
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             optimizer.step()
+            scheduler.step()
             running_loss += float(loss.detach())
-            if step % 200 == 0:
+            if step % 50 == 0:
                 print(f"epoch={epoch} step={step}/{len(train_loader)} loss={running_loss / step:.4f}")
-        dev_score, thresholds, _ = evaluate_internal(
+        dev_score, thresholds, dev_probability = evaluate_internal(
             model, dev_loader, dev_labels, device, args.pooling
         )
         print(f">>> epoch={epoch} internal-dev Macro F1={dev_score:.4f}")
-        if dev_score > best_score:
-            best_score = dev_score
+        selection_score = dev_score
+        if focus_index is not None:
+            selection_score = f1_score(
+                dev_labels[:, focus_index],
+                dev_probability[:, focus_index] >= thresholds[focus_index],
+                zero_division=0,
+            )
+            print(f">>> epoch={epoch} focus {args.focus_class} F1={selection_score:.4f}")
+        if selection_score > best_score:
+            best_score = selection_score
             best_state = copy.deepcopy(model.state_dict())
             best_thresholds = thresholds
             best_epoch = epoch
@@ -188,9 +274,19 @@ def main():
         "max_length": args.max_length,
         "stride": args.stride,
         "pooling": args.pooling,
+        "freeze_layers": args.freeze_layers,
+        "warmup_ratio": args.warmup_ratio,
+        "loss": args.loss,
+        "gamma_negative": args.gamma_negative,
+        "gamma_positive": args.gamma_positive,
+        "asl_clip": args.asl_clip,
+        "pos_weight_power": args.pos_weight_power,
         "thresholds": best_thresholds.tolist(),
         "best_epoch": best_epoch,
-        "internal_dev_macro_f1": best_score,
+        "internal_dev_macro_f1": dev_score if focus_index is not None else best_score,
+        "selection_score": best_score,
+        "focus_class": args.focus_class,
+        "focus_negative_ratio": args.focus_negative_ratio,
     }
 
     # Optional final check. Do not pass --val_csv while selecting configurations.
