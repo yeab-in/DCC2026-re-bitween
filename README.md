@@ -1,31 +1,29 @@
-# DCC2026-re:bitween
-캠프가 끝나기 전까지는 레포지토리는 PRIVATE으로 설정해둡니다.
-## 협업 규칙
+# DCC 2026 미션3 - 증상 분류 (하이브리드 앙상블)
 
-### 1. 작업 범위
-- 본인 담당 폴더(`mission1/`, `mission2/`, `mission3/`)에서만 작업합니다. 다른 사람 폴더는 건드리지 않습니다.
-- 공유 폴더(`pipeline/`, `preprocess/`)를 수정할 땐 **미리 단톡방에 공유 후 진행**합니다. 여기서만 충돌이 날 수 있습니다.
+## 성능
+공식 검증셋(val.csv) 기준 macro F1 = 0.6632 (Greedy Ensemble Selection)
 
-### 2. 브랜치 & 커밋
-- 기본은 **브랜치 없이 `main`에 바로 push**합니다. 폴더가 나뉘어 있어서 대부분 충돌이 안 납니다.
-- 같은 파트를 두 명 이상이 다른 방법으로 시도할 때만 각자 브랜치를 만듭니다. (예: `mission3-kobert`, `mission3-klue-roberta`)
-- 커밋 메시지에는 무엇을 했는지 알아볼 수 있게 적습니다.
-  예: `mission1: MFCC+RandomForest 1차 실험, acc 0.85`
+## 모델 다운로드
+아래 9개 모델을 Google Drive에서 받아 `models/` 폴더에 각 폴더명 그대로 넣어주세요.
 
-### 3. PR 사용 규칙 (같은 파트를 여러 명이 시도할 때만)
-- 각자 브랜치에서 작업 후 `main`으로 PR을 엽니다. 제목에 방법과 결과를 요약합니다.
-  예: `mission3: KLUE-RoBERTa, macro F1 0.71`
-- **PR은 열어두되 바로 merge하지 않습니다.** 팀원들이 코드와 결과를 같이 보고 비교하는 용도입니다.
-- 팀장이 숫자·재현성·규정준수 기준으로 하나를 골라 그 PR만 merge하고, 나머지는 close합니다. (코드는 브랜치에 남아있어 나중에 다시 볼 수 있습니다)
+| 모델명 | 폴더명 | Drive 링크 |
+|---|---|---|
+| SupCon-ft v4 | v4 | (링크 채우기) |
+| SupCon-ft v6 | v6 | (링크 채우기) |
+| SupCon-ft v9 | v9 | (링크 채우기) |
+| SupCon-ft v10 | v10 | (링크 채우기) |
+| SupCon-ft v11 | v11 | (링크 채우기) |
+| KLUE-RoBERTa v1 | klue_v1 | (링크 채우기) |
+| SupCon-ft v13 | v13 | (링크 채우기) |
+| KLUE-RoBERTa v2 | klue_v2 | (링크 채우기) |
+| KcELECTRA v1 | kcelectra_v1 | (링크 채우기) |
 
-### 4. 파일 규칙
-- 노트북 파일명에 본인 이름을 표시합니다. 예: `mission3_train_yebin.ipynb` — 출력 셀 때문에 병합이 어려워 애초에 안 겹치게 합니다.
-- 학습된 모델 가중치(`.pt`, `.pth`, `.ckpt`)와 원천 데이터는 **절대 git에 올리지 않습니다.** (`.gitignore`에 이미 설정됨, 용량 문제 + 규정 문제)
+## 실행 방법
+```bash
+pip install -r requirements.txt
+python inference.py --models_root ./models --ensemble_config ensemble_config.json --input_csv test.csv --output_csv predictions.csv
+```
 
-### 5. 실험 결과 기록
-- 같은 미션에서 여러 시도가 나올 경우 `EXPERIMENTS.md` 또는 팀 노션에 표로 기록합니다.
-
-| 실험자 | 방법 | Accuracy/F1 | 비고 |
-
-### 6. 제출 전 확인
-- `inference.py` 검증 담당자가 미션별 지정 명령어를 실제로 실행해서 CSV 컬럼명·형식이 규정과 맞는지 확인합니다.
+## 방법론 요약
+- 9개 개별 파인튜닝 모델(SupCon-ft 계열 5종 + KLUE-RoBERTa 2종 + KcELECTRA 1종)의 확률을 클래스별로 Greedy Ensemble Selection으로 조합
+- Decision threshold = 0.5 고정
