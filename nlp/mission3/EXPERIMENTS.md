@@ -7,6 +7,14 @@
 | baseline-03 | paraphrase-multilingual-MiniLM-L12-v2 | mean+max | MLP 768-256-9 | 0.4728 | **0.4741** | epoch 28, 전체 train 재학습 |
 | experiment-04 | jhgan/ko-sroberta-multitask | mean+max | MLP 1536-256-9 | **0.5451** | **0.5570** | epoch 33, 전체 train 재학습 |
 | experiment-06 | beomi/KcELECTRA-base-v2022 | token chunk max | Transformer multilabel fine-tuning | **0.6308** | **0.6298** | max_length=256, stride=64, best epoch=2 |
+| experiment-07 | Kc-ELECTRA 3종 + char NB-SVM | calibrated rank | 5-fold class-wise pair blend | **0.6487** | **0.6413** | Validation 라벨 미사용 |
+| experiment-08 | Transformer 6종 + char NB-SVM | calibrated rank | 5-fold class-wise pair blend | **0.6557** | - | 야간 탐색 완료, Validation 라벨 미사용 |
+
+## experiment-07 공식 Validation 클래스별 F1
+
+| 고열 | 구토 | 두통 | 복통 | 어지러움 | 열상 | 오심 | 전신쇠약 | 호흡곤란 |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0.6701 | 0.5868 | 0.5273 | 0.8164 | 0.6519 | 0.8730 | 0.4050 | 0.5783 | 0.6632 |
 
 ## baseline-01 공식 Validation 클래스별 F1
 

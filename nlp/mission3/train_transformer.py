@@ -27,10 +27,16 @@ from metrics import print_scores, tune_thresholds
 
 
 class ChunkDataset(Dataset):
-    def __init__(self, encodings, document_indices, labels=None):
+    def __init__(self, encodings, document_indices, labels=None, balance_documents=False):
         self.encodings = encodings
         self.document_indices = np.asarray(document_indices)
         self.labels = labels
+        counts = np.bincount(self.document_indices)
+        self.sample_weights = (
+            (len(self.document_indices) / len(counts)) / counts[self.document_indices]
+            if balance_documents
+            else np.ones(len(self.document_indices), dtype=np.float32)
+        )
 
     def __len__(self):
         return len(self.document_indices)
@@ -38,6 +44,7 @@ class ChunkDataset(Dataset):
     def __getitem__(self, index):
         item = {key: torch.tensor(value[index]) for key, value in self.encodings.items()}
         item["document_index"] = torch.tensor(self.document_indices[index])
+        item["sample_weight"] = torch.tensor(self.sample_weights[index]).float()
         if self.labels is not None:
             item["labels"] = torch.tensor(self.labels[self.document_indices[index]]).float()
         return item
@@ -62,7 +69,25 @@ class AsymmetricLoss(nn.Module):
         probability_true = targets * positive + (1.0 - targets) * negative
         gamma = targets * self.gamma_positive + (1.0 - targets) * self.gamma_negative
         weight = torch.pow(1.0 - probability_true, gamma)
-        return -(weight * log_likelihood).mean()
+        return -(weight * log_likelihood)
+
+
+def parse_label_loss_weights(values: list[str] | None) -> np.ndarray:
+    """Parse LABEL=WEIGHT pairs into a vector aligned with TARGET_SYMPTOMS."""
+    weights = np.ones(len(TARGET_SYMPTOMS), dtype=np.float32)
+    for value in values or []:
+        try:
+            label, raw_weight = value.rsplit("=", 1)
+            index = TARGET_SYMPTOMS.index(label)
+            weight = float(raw_weight)
+        except (ValueError, TypeError) as error:
+            raise argparse.ArgumentTypeError(
+                f"Expected LABEL=WEIGHT with LABEL in {TARGET_SYMPTOMS}, got {value!r}"
+            ) from error
+        if not np.isfinite(weight) or weight <= 0:
+            raise argparse.ArgumentTypeError(f"Label loss weight must be positive, got {value!r}")
+        weights[index] = weight
+    return weights
 
 
 def tokenize_documents(tokenizer, texts, max_length, stride):
@@ -87,6 +112,7 @@ def aggregate_probabilities(model, loader, document_count, device, pooling):
         for batch in loader:
             document_indices = batch.pop("document_index").numpy()
             batch.pop("labels", None)
+            batch.pop("sample_weight", None)
             inputs = {key: value.to(device) for key, value in batch.items()}
             probability = torch.sigmoid(model(**inputs).logits).cpu().numpy()
             for row, document_index in enumerate(document_indices):
@@ -128,6 +154,19 @@ def main():
     parser.add_argument("--asl_clip", type=float, default=0.05)
     parser.add_argument("--pos_weight_power", type=float, default=1.0,
                         help="Exponent applied to negative/positive ratio for weighted BCE")
+    parser.add_argument(
+        "--label_loss_weights", nargs="*", default=[], metavar="LABEL=WEIGHT",
+        help="Extra per-label loss multipliers, e.g. 오심=2.0 두통=1.5",
+    )
+    parser.add_argument("--seed", type=int, default=DEFAULT_RANDOM_STATE)
+    parser.add_argument(
+        "--balance_documents", action=argparse.BooleanOptionalAction, default=True,
+        help="Weight each chunk inversely by its document's chunk count",
+    )
+    parser.add_argument(
+        "--refit_full", action=argparse.BooleanOptionalAction, default=True,
+        help="After model selection, retrain for best_epoch on all Training rows",
+    )
     parser.add_argument("--focus_class", choices=TARGET_SYMPTOMS,
                         help="Optimize one label using a balanced Training subset")
     parser.add_argument("--focus_negative_ratio", type=float, default=1.5)
@@ -135,9 +174,12 @@ def main():
     parser.add_argument("--max_train_rows", type=int, help="Only for smoke tests")
     args = parser.parse_args()
 
-    random.seed(DEFAULT_RANDOM_STATE)
-    np.random.seed(DEFAULT_RANDOM_STATE)
-    torch.manual_seed(DEFAULT_RANDOM_STATE)
+    label_loss_weights = parse_label_loss_weights(args.label_loss_weights)
+    random.seed(args.seed)
+    np.random.seed(args.seed)
+    torch.manual_seed(args.seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(args.seed)
     if args.device == "auto":
         device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     else:
@@ -196,9 +238,12 @@ def main():
     )
     train_labels = labels[train_indices]
     dev_labels = labels[dev_indices]
-    train_dataset = ChunkDataset(train_encodings, train_mapping, train_labels)
+    train_dataset = ChunkDataset(
+        train_encodings, train_mapping, train_labels,
+        balance_documents=args.balance_documents,
+    )
     dev_dataset = ChunkDataset(dev_encodings, dev_mapping, dev_labels)
-    generator = torch.Generator().manual_seed(DEFAULT_RANDOM_STATE)
+    generator = torch.Generator().manual_seed(args.seed)
     train_loader = DataLoader(
         train_dataset, batch_size=args.batch_size, shuffle=True, generator=generator
     )
@@ -212,7 +257,8 @@ def main():
         criterion = nn.BCEWithLogitsLoss(
             pos_weight=torch.from_numpy(
                 np.power(negatives / np.maximum(positives, 1), args.pos_weight_power)
-            ).float().to(device)
+            ).float().to(device),
+            reduction="none",
         )
     optimizer = torch.optim.AdamW(
         model.parameters(), lr=args.learning_rate, weight_decay=args.weight_decay
@@ -224,17 +270,25 @@ def main():
         num_training_steps=total_steps,
     )
     best_score, best_state, best_thresholds, best_epoch = -1.0, None, None, 0
+    best_dev_probability = None
+    label_weight_tensor = torch.from_numpy(label_loss_weights).to(device)
     for epoch in range(1, args.epochs + 1):
         model.train()
         running_loss = 0.0
         for step, batch in enumerate(train_loader, start=1):
             batch.pop("document_index")
+            sample_weight = batch.pop("sample_weight").to(device)
             targets = batch.pop("labels").to(device)
             inputs = {key: value.to(device) for key, value in batch.items()}
             optimizer.zero_grad()
             logits = model(**inputs).logits
             if focus_index is None:
-                loss = criterion(logits, targets)
+                raw_loss = criterion(logits, targets)
+                per_sample_loss = (
+                    raw_loss if raw_loss.ndim == 1
+                    else (raw_loss * label_weight_tensor).sum(dim=1) / label_weight_tensor.sum()
+                )
+                loss = (per_sample_loss * sample_weight).mean()
             else:
                 loss = nn.functional.binary_cross_entropy_with_logits(
                     logits[:, focus_index], targets[:, focus_index]
@@ -263,8 +317,81 @@ def main():
             best_state = copy.deepcopy(model.state_dict())
             best_thresholds = thresholds
             best_epoch = epoch
+            best_dev_probability = dev_probability.copy()
 
-    model.load_state_dict(best_state)
+    if args.refit_full and focus_index is None:
+        print(f">>> refitting on all {len(frame)} Training rows for {best_epoch} epoch(s)")
+        random.seed(args.seed)
+        np.random.seed(args.seed)
+        torch.manual_seed(args.seed)
+        if torch.cuda.is_available():
+            torch.cuda.manual_seed_all(args.seed)
+        model = AutoModelForSequenceClassification.from_pretrained(
+            args.model_name,
+            num_labels=len(TARGET_SYMPTOMS),
+            problem_type="multi_label_classification",
+        ).to(device)
+        if args.freeze_layers:
+            for parameter in model.base_model.embeddings.parameters():
+                parameter.requires_grad = False
+            for layer in model.base_model.encoder.layer[:args.freeze_layers]:
+                for parameter in layer.parameters():
+                    parameter.requires_grad = False
+        full_encodings, full_mapping = tokenize_documents(
+            tokenizer, frame["text"].tolist(), args.max_length, args.stride
+        )
+        full_dataset = ChunkDataset(
+            full_encodings, full_mapping, labels,
+            balance_documents=args.balance_documents,
+        )
+        full_loader = DataLoader(
+            full_dataset, batch_size=args.batch_size, shuffle=True,
+            generator=torch.Generator().manual_seed(args.seed),
+        )
+        full_positives = labels.sum(axis=0)
+        full_negatives = len(labels) - full_positives
+        if args.loss == "asymmetric":
+            full_criterion = AsymmetricLoss(
+                args.gamma_negative, args.gamma_positive, args.asl_clip
+            )
+        else:
+            full_criterion = nn.BCEWithLogitsLoss(
+                pos_weight=torch.from_numpy(np.power(
+                    full_negatives / np.maximum(full_positives, 1), args.pos_weight_power
+                )).float().to(device),
+                reduction="none",
+            )
+        full_optimizer = torch.optim.AdamW(
+            model.parameters(), lr=args.learning_rate, weight_decay=args.weight_decay
+        )
+        full_steps = len(full_loader) * best_epoch
+        full_scheduler = get_linear_schedule_with_warmup(
+            full_optimizer,
+            num_warmup_steps=int(full_steps * args.warmup_ratio),
+            num_training_steps=full_steps,
+        )
+        for epoch in range(1, best_epoch + 1):
+            model.train()
+            for step, batch in enumerate(full_loader, start=1):
+                batch.pop("document_index")
+                sample_weight = batch.pop("sample_weight").to(device)
+                targets = batch.pop("labels").to(device)
+                inputs = {key: value.to(device) for key, value in batch.items()}
+                full_optimizer.zero_grad()
+                raw_loss = full_criterion(model(**inputs).logits, targets)
+                per_sample_loss = (
+                    raw_loss if raw_loss.ndim == 1
+                    else (raw_loss * label_weight_tensor).sum(dim=1) / label_weight_tensor.sum()
+                )
+                loss = (per_sample_loss * sample_weight).mean()
+                loss.backward()
+                torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+                full_optimizer.step()
+                full_scheduler.step()
+                if step % 50 == 0:
+                    print(f"refit epoch={epoch} step={step}/{len(full_loader)} loss={loss.item():.4f}")
+    else:
+        model.load_state_dict(best_state)
     model.save_pretrained(output_dir)
     tokenizer.save_pretrained(output_dir)
     metadata = {
@@ -281,6 +408,11 @@ def main():
         "gamma_positive": args.gamma_positive,
         "asl_clip": args.asl_clip,
         "pos_weight_power": args.pos_weight_power,
+        "label_loss_weights": dict(zip(TARGET_SYMPTOMS, label_loss_weights.tolist())),
+        "seed": args.seed,
+        "balance_documents": args.balance_documents,
+        "refit_full": args.refit_full and focus_index is None,
+        "refit_rows": len(frame) if args.refit_full and focus_index is None else len(train_indices),
         "thresholds": best_thresholds.tolist(),
         "best_epoch": best_epoch,
         "internal_dev_macro_f1": dev_score if focus_index is not None else best_score,
@@ -288,6 +420,19 @@ def main():
         "focus_class": args.focus_class,
         "focus_negative_ratio": args.focus_negative_ratio,
     }
+    best_dev_prediction = best_dev_probability >= best_thresholds
+    best_per_class = f1_score(
+        dev_labels, best_dev_prediction, average=None, zero_division=0
+    )
+    metadata["internal_dev_per_class_f1"] = {
+        symptom: float(score) for symptom, score in zip(TARGET_SYMPTOMS, best_per_class)
+    }
+    np.savez_compressed(
+        output_dir / "dev_scores.npz",
+        probabilities=best_dev_probability,
+        labels=dev_labels,
+        dev_indices=dev_indices,
+    )
 
     # Optional final check. Do not pass --val_csv while selecting configurations.
     if args.val_csv:

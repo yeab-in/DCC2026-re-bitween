@@ -30,8 +30,23 @@ def main() -> None:
     records = process_directory(args.label_dir)
     ids = [record["label_file"] for record in records]
     texts = [record["text"] for record in records]
+    if metadata.get("model_type") == "rank_ensemble":
+        import torch
+        from ensemble import predict_ensemble
+
+        device = torch.device(args.device or ("cuda" if torch.cuda.is_available() else "cpu"))
+        prediction = predict_ensemble(
+            checkpoint_dir, texts, args.batch_size, device
+        )
+        result = make_prediction_frame(ids, prediction)
+        result = result.rename(columns={"label_file": "label file name", "symptom_str": "symptom"})
+        output = Path(args.output)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        result.to_csv(output, index=False, encoding="utf-8-sig")
+        print(f"saved {len(result)} predictions to {output}")
+        return
     if metadata.get("model_type") != "transformer":
-        raise ValueError("Only the Kc-ELECTRA Transformer checkpoint is supported")
+        raise ValueError(f"Unsupported model_type: {metadata.get('model_type')}")
     import numpy as np
     import torch
     from torch.utils.data import DataLoader
