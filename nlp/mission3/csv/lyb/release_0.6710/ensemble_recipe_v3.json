@@ -1,0 +1,47 @@
+{
+ "고열": {
+  "klue_pw_v1": 1,
+  "kcelectra_v1": 1,
+  "supcon_v5": 1
+ },
+ "구토": {
+  "klue_pw_v1": 1,
+  "klue_v1": 1
+ },
+ "두통": {
+  "supcon_v11": 1,
+  "klue_pw_v2": 1,
+  "supcon_v13": 1,
+  "kcelectra_pw_v1": 1
+ },
+ "복통": {
+  "kcelectra_pw_v1": 3,
+  "supcon_v11": 1,
+  "supcon_v5": 1
+ },
+ "어지러움": {
+  "klue_pw_v1": 2,
+  "kcelectra_v1": 1
+ },
+ "열상": {
+  "klue_pw_v1": 3,
+  "supcon_v13": 1,
+  "supcon_v6": 1
+ },
+ "오심": {
+  "klue_v1": 1,
+  "kcelectra_v1": 1,
+  "klue_pw_v1": 1,
+  "supcon_v11": 1,
+  "supcon_v4": 1
+ },
+ "전신쇠약": {
+  "supcon_v8": 2,
+  "supcon_v9": 1,
+  "klue_pw_v2": 1
+ },
+ "호흡곤란": {
+  "klue_v1": 1,
+  "klue_pw_v2": 1
+ }
+}
