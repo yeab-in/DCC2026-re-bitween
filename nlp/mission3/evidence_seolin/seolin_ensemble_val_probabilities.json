@@ -1,0 +1,24 @@
+{
+  "file": "seolin_ensemble_val_probabilities.npy",
+  "shape": [
+    3640,
+    9
+  ],
+  "dtype": "float32",
+  "row_order": "DCC2026-re-bitween/data/val.csv original row order",
+  "columns": [
+    "고열",
+    "구토",
+    "두통",
+    "복통",
+    "어지러움",
+    "열상",
+    "오심",
+    "전신쇠약",
+    "호흡곤란"
+  ],
+  "method": "Arithmetic mean of raw sigmoid outputs from six neural models; no rank transform, calibration, or threshold applied to this array. NB-SVM excluded because its decision scores are not sigmoid probabilities.",
+  "fixed_0_5_macro_f1": 0.6407684811356918,
+  "historical_0_65204": "Used rank blending and per-class tuned thresholds; NOT the score of this probability array. Original rank ensemble has no final raw sigmoid probability output.",
+  "sha256": "0679aabd95ee6f1043ff36c902134035600d50d6bb729b1ad14f6b244155be9a"
+}
