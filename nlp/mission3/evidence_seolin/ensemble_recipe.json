@@ -1,0 +1,118 @@
+{
+  "model_type": "rank_ensemble",
+  "classes": [
+    "고열",
+    "구토",
+    "두통",
+    "복통",
+    "어지러움",
+    "열상",
+    "오심",
+    "전신쇠약",
+    "호흡곤란"
+  ],
+  "sources": [
+    {
+      "type": "transformer",
+      "path": "../kcelectra_full"
+    },
+    {
+      "type": "transformer",
+      "path": "../kcelectra_asl_full"
+    },
+    {
+      "type": "transformer",
+      "path": "../kcelectra_freeze9_full"
+    },
+    {
+      "type": "evidence_transformer",
+      "path": "../kc512_attention"
+    },
+    {
+      "type": "evidence_transformer",
+      "path": "../kc512_cls_control"
+    },
+    {
+      "type": "evidence_transformer",
+      "path": "../klue512_attention"
+    },
+    {
+      "type": "nbsvm",
+      "path": "nbsvm.joblib"
+    }
+  ],
+  "configs": [
+    {
+      "left": 4,
+      "right": 5,
+      "weight": 0.1,
+      "threshold": 0.8505438446998597
+    },
+    {
+      "left": 1,
+      "right": 5,
+      "weight": 0.05,
+      "threshold": 0.875181296467781
+    },
+    {
+      "left": 3,
+      "right": 5,
+      "weight": 0.1,
+      "threshold": 0.9227727711200715
+    },
+    {
+      "left": 2,
+      "right": 5,
+      "weight": 0.65,
+      "threshold": 0.7994993060827256
+    },
+    {
+      "left": 5,
+      "right": 6,
+      "weight": 0.45,
+      "threshold": 0.764727208018303
+    },
+    {
+      "left": 3,
+      "right": 5,
+      "weight": 0.1,
+      "threshold": 0.8778487503528596
+    },
+    {
+      "left": 3,
+      "right": 6,
+      "weight": 0.9,
+      "threshold": 0.8254661500453949
+    },
+    {
+      "left": 2,
+      "right": 5,
+      "weight": 0.4,
+      "threshold": 0.7737914443016052
+    },
+    {
+      "left": 0,
+      "right": 5,
+      "weight": 0.1,
+      "threshold": 0.867075252532959
+    }
+  ],
+  "internal_dev_macro_f1": 0.6613748731180054,
+  "official_val_macro_f1": 0.6520414700766997,
+  "official_val_per_class_f1": {
+    "고열": 0.6978297161936561,
+    "구토": 0.609504132231405,
+    "두통": 0.5329153605015674,
+    "복통": 0.8267868641339343,
+    "어지러움": 0.662007623888183,
+    "열상": 0.8854625550660793,
+    "오심": 0.3938814531548757,
+    "전신쇠약": 0.581184668989547,
+    "호흡곤란": 0.6788008565310493
+  },
+  "official_val_rows": 3640,
+  "official_eval_device": "mps",
+  "official_eval_seconds": 1444.2447977499978,
+  "official_eval_selection_sha256": "d74cbca00f3c4a50a8d46aecb6b416e55c5e325ddb2ece666dfcf995b3f7cc4a",
+  "official_eval_csv_sha256": "396ba0f4f1c0c797bad59061f94773c7832682e99ee2d32e4561491f2321ae47"
+}
