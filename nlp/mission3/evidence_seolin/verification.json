@@ -1,0 +1,8 @@
+{
+  "python_syntax": "passed",
+  "imports": "passed",
+  "independent_official_score": 0.6520414700766997,
+  "rows": 3640,
+  "recipe_source_indices": "passed",
+  "full_training_rerun": false
+}

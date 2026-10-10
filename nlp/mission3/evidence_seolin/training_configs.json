@@ -1,0 +1,53 @@
+{
+  "kc512_attention": {
+    "model_name": "beomi/KcELECTRA-base-v2022",
+    "head": "attention",
+    "epochs": 3,
+    "batch_size": 4,
+    "gradient_accumulation": 4,
+    "encoder_lr": 1.5e-05,
+    "head_lr": 0.0001,
+    "freeze_layers": 6,
+    "pos_weight_power": 0.5,
+    "max_length": 512,
+    "stride": 96,
+    "seed": 42,
+    "split_seed": 42,
+    "limit_rows": 0,
+    "data_sha256": "894c6003b8810c25a750863aacb8543d524d059ce25a44e9e6f5ce577a9fe689"
+  },
+  "kc512_cls_control": {
+    "model_name": "beomi/KcELECTRA-base-v2022",
+    "head": "cls",
+    "epochs": 2,
+    "batch_size": 4,
+    "gradient_accumulation": 4,
+    "encoder_lr": 1.5e-05,
+    "head_lr": 0.0001,
+    "freeze_layers": 6,
+    "pos_weight_power": 0.5,
+    "max_length": 512,
+    "stride": 96,
+    "seed": 42,
+    "split_seed": 42,
+    "limit_rows": 0,
+    "data_sha256": "894c6003b8810c25a750863aacb8543d524d059ce25a44e9e6f5ce577a9fe689"
+  },
+  "klue512_attention": {
+    "model_name": "klue/roberta-base",
+    "head": "attention",
+    "epochs": 3,
+    "batch_size": 4,
+    "gradient_accumulation": 4,
+    "encoder_lr": 1.5e-05,
+    "head_lr": 0.0001,
+    "freeze_layers": 6,
+    "pos_weight_power": 0.5,
+    "max_length": 512,
+    "stride": 96,
+    "seed": 42,
+    "split_seed": 42,
+    "limit_rows": 0,
+    "data_sha256": "894c6003b8810c25a750863aacb8543d524d059ce25a44e9e6f5ce577a9fe689"
+  }
+}
