@@ -1,0 +1,6 @@
+*.pt
+*.npy
+*.safetensors
+__pycache__/
+outputs/
+.ipynb_checkpoints/
