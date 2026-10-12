@@ -56,7 +56,9 @@ def main():
     # 2) 앙상블 모델 복원 (시간 측정에서 제외)
     ensemble = EnsembleModel(args.ckpt_path, half=args.half)
 
-    # 3) 증상별 확률 계산 + 시간 측정 (모델 복원 시간 제외, 순수 추론 시간)
+    # 3) 증상별 확률 계산 + 시간 측정
+    #    모델 17개를 하나씩 불러와 추론하므로, 이 시간에는 모델 로딩이 포함된다.
+    #    (체크포인트 파일을 여는 시간만 제외)
     t0 = time.time()
     probs, _ = ensemble.predict(texts, batch_size=args.batch_size)
     elapsed = time.time() - t0
