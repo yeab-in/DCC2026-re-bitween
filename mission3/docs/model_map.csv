@@ -1,0 +1,10 @@
+﻿model,type,pretrained_model,train_folder,log_folder,n_log_files,notebook_section,classes_used,n_classes_used
+kcelectra_lwan_v1,lwan,beomi/KcELECTRA-base-v2022,kcelectra_lwan_v1_ckpt,logs/kcelectra_lwan_v1,6,§2-1 KcELECTRA,"고열, 복통",2
+kcelectra_pw_full_v1,encoder_cls,beomi/KcELECTRA-base-v2022,kcelectra_pw_full_v1_ckpt,logs/kcelectra_pw_full_v1,8,§2-1 KcELECTRA,"고열, 호흡곤란",2
+kcelectra_pw_v1,encoder_cls,beomi/KcELECTRA-base-v2022,kcelectra_pw_v1_ckpt,logs/kcelectra_pw_v1,8,§2-1 KcELECTRA,"복통, 어지러움",2
+klue_pw_v2,encoder_cls,klue/roberta-large,klue_roberta_pw_v2_ckpt,logs/klue_pw_v2,8,§2-2 KLUE,"오심, 전신쇠약",2
+klue_tapt_pw_v1,encoder_cls,klue/roberta-base (+TAPT),klue_tapt_pw_v1_ckpt,logs/klue_tapt_pw_v1,8,§2-2 KLUE,열상,1
+qwen15_lora_v1,qwen_lora,Qwen/Qwen2.5-1.5B,qwen15_lora_v1_ckpt,logs/qwen15_lora_v1,12,§2-3 Qwen,"전신쇠약, 호흡곤란",2
+qwen15_prompt_fp16_v1,qwen_lora,Qwen/Qwen2.5-1.5B,qwen15_prompt_fp16_v1_ckpt,logs/qwen15_prompt_fp16_v1,12,§2-3 Qwen,"두통, 복통, 어지러움, 오심, 전신쇠약",5
+qwen3b_lora_v1,qwen_lora,Qwen/Qwen2.5-3B,qwen3b_lora_v1_ckpt,logs/qwen3b_lora_v1,12,§2-3 Qwen,"구토, 두통, 오심, 호흡곤란",4
+qwen3b_prompt_full_v1,qwen_lora,Qwen/Qwen2.5-3B,qwen3b_prompt_full_v1_ckpt,logs/qwen3b_prompt_full_v1,12,§2-3 Qwen,"고열, 구토, 어지러움, 열상, 오심",5
