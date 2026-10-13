@@ -1,4 +1,4 @@
-"""Mission 3 (환자 증상 인식) 앙상블 모델 코드. (v6: BERT + Qwen LoRA + LWAN + 창분할(window) 지원)
+"""Mission 3 (환자 증상 인식) 앙상블 모델 코드. (지원 모델 종류: BERT 분류, Qwen LoRA, LWAN, 창분할(window))
 
 - 입력 : 라벨링데이터(JSON) 폴더. 이 중 '전사 텍스트(utterances[*].text)'만 사용한다.
          (symptom 등 다른 라벨 필드는 읽지 않는다.)
@@ -7,11 +7,13 @@
          (Qwen 은 기본 가중치 + LoRA 어댑터를 담고, 추론 시 직접 합쳐서 쓴다. peft 불필요)
 - 출력 : 통화(JSON)별 예측 증상 목록 (threshold 0.5 고정).
 
-v6 에서 바뀐 점
+구현 메모 (모델 종류별)
   1) 'lwan'  모델 지원: KcELECTRA + 증상별 어텐션(Label-Wise Attention) 헤드
   2) 'window' 모델 지원: 긴 텍스트를 128토큰 창으로 나눠 창별 [CLS] 를 최대/평균으로 합치는 모델
   3) 빈 텍스트 안전 처리: 일반 LoRA Qwen 이 토큰 0개 입력으로 죽지 않도록 공백 한 칸으로 대체
-     (비어 있지 않은 입력의 예측은 v5 와 완전히 동일하다)
+     (비어 있지 않은 입력의 예측은 이 처리의 영향을 받지 않는다)
+  * 최종 제출 체크포인트(ensemble_ckpt_t05.pt)에는 bert 분류 / lwan / qwen_lora 모델만 들어 있고,
+    window 구현은 최종 앙상블에서 쓰이지 않는다 (이전 실험용 코드로 남겨 둠).
 """
 import os
 import json
@@ -26,7 +28,7 @@ from transformers import AutoConfig, AutoModel, AutoModelForSequenceClassificati
 
 
 # --------------------------------------------------------------------------- #
-# 1) 입력 처리: JSON -> 텍스트   (v5 와 동일)
+# 1) 입력 처리: JSON -> 텍스트   
 # --------------------------------------------------------------------------- #
 def build_text(data):
     """JSON 하나(dict)에서 전사 텍스트만 뽑아 하나의 문자열로 만든다.
@@ -74,7 +76,7 @@ class _QwenTokenizer:
 
     def __call__(self, texts, return_tensors="pt", padding=True, truncation=True, max_length=512):
         if not self.use_prompt:  # 일반 LoRA 모델: 본문만 512 토큰으로 자름 (학습 때와 동일)
-            # [v6 추가] 빈 텍스트는 토큰이 0개가 되어 새 transformers 에서 오류가 나므로
+            # 빈 텍스트는 토큰이 0개가 되어 새 transformers 에서 오류가 나므로
             # 공백 한 칸으로 바꾼다. 비어 있지 않은 텍스트는 그대로 둔다.
             texts = [t if str(t).strip() else " " for t in texts]
             return self.tok(texts, return_tensors=return_tensors, padding=padding,
@@ -88,7 +90,7 @@ class _QwenTokenizer:
 
 
 # --------------------------------------------------------------------------- #
-# 3) [v6 신규] LWAN 모델: KcELECTRA + Label-Wise Attention
+# 3) LWAN 모델: KcELECTRA + Label-Wise Attention
 #    학습 때 쓴 클래스와 '같은 이름의 층'을 만들어야 저장된 가중치가 그대로 들어간다.
 #      encoder.*  : KcELECTRA 본체
 #      proj       : 토큰 hidden(768) -> attention 공간(att_dim=256)
@@ -120,7 +122,7 @@ class _LWANNet(nn.Module):
 
 
 # --------------------------------------------------------------------------- #
-# 4) [v6 신규] 창분할(window) 모델
+# 4) 창분할(window) 모델
 #    텍스트를 토큰 128개씩(stride 64, 최대 12창) 잘라 창마다 [CLS]..[SEP] 를 붙여 인코딩하고,
 #    창별 [CLS] 벡터를 '창 방향 최대'와 '창 방향 평균'으로 합쳐 이어 붙인 뒤(768+768=1536) 분류한다.
 #    저장된 val 확률과 비교해 이 방식이 학습 때와 같음을 확인했다(평균절대오차 0.0004).
@@ -193,7 +195,7 @@ class EnsembleModel:
                     f.write(content)
             return AutoConfig.from_pretrained(tmp), AutoTokenizer.from_pretrained(tmp)
 
-    # ---- BERT 계열 (v5 와 동일) ------------------------------------------- #
+    # ---- BERT 계열  ------------------------------------------- #
     def _load_bert(self, name, info):
         config, tokenizer = self._config_and_tokenizer(info["config"], info["tokenizer_files"])
         model = AutoModelForSequenceClassification.from_config(config)
@@ -206,7 +208,7 @@ class EnsembleModel:
         model = model.half() if self.half else model.float()
         return model.to(self.device).eval(), tokenizer
 
-    # ---- [v6 신규] LWAN ---------------------------------------------------- #
+    # ---- LWAN ---------------------------------------------------- #
     def _load_lwan(self, name, info):
         config, tokenizer = self._config_and_tokenizer(info["config"], info["tokenizer_files"])
         model = _LWANNet(config, len(self.class_names), info["att_dim"])
@@ -217,7 +219,7 @@ class EnsembleModel:
             raise RuntimeError(f"[{name}] 가중치 불일치 missing={missing[:3]} unexpected={unexpected[:3]}")
         return model.float().to(self.device).eval(), tokenizer
 
-    # ---- [v6 신규] 창분할(window) ------------------------------------------ #
+    # ---- 창분할(window) ------------------------------------------ #
     def _load_window(self, name, info):
         config, tokenizer = self._config_and_tokenizer(info["config"], info["tokenizer_files"])
         w = info["window"]
@@ -229,7 +231,7 @@ class EnsembleModel:
             raise RuntimeError(f"[{name}] 가중치 불일치 missing={missing[:3]} unexpected={unexpected[:3]}")
         return model.float().to(self.device).eval(), tokenizer
 
-    # ---- Qwen LoRA (v5 와 동일) -------------------------------------------- #
+    # ---- Qwen LoRA  -------------------------------------------- #
     def _load_qwen(self, name, info):
         """기본 가중치를 올리고 LoRA 를 직접 합쳐서(merge) 추론용 모델을 만든다."""
         base = self.ckpt["bases"][info["base"]]

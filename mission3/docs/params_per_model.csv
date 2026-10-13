@@ -1,0 +1,10 @@
+model,stored_M,active_M
+kcelectra_lwan_v1,127.4,127.4
+kcelectra_pw_full_v1,127.8,127.8
+kcelectra_pw_v1,127.8,127.8
+klue_pw_v2,336.7,336.7
+klue_tapt_pw_v1,110.6,110.6
+qwen15_lora_v1,18.5,1562.2
+qwen15_prompt_fp16_v1,18.5,1562.2
+qwen3b_lora_v1,30.0,3115.9
+qwen3b_prompt_full_v1,30.0,3115.9

@@ -53,10 +53,10 @@ def main():
         raise SystemExit(f"JSON 파일을 찾지 못했습니다: {args.label_dir}")
     print(f"입력 JSON {len(names)}개")
 
-    # 2) 앙상블 모델 복원 (시간 측정에서 제외)
+    # 2) 앙상블 준비: 체크포인트 파일만 연다 (각 모델은 아래 predict 안에서 하나씩 복원된다)
     ensemble = EnsembleModel(args.ckpt_path, half=args.half)
 
-    # 3) 증상별 확률 계산 + 시간 측정 (모델 복원 시간 제외, 순수 추론 시간)
+    # 3) 모델별 복원 + 증상별 확률 계산 + 시간 측정 (모델 복원 시간 포함, 프로세스 시작·JSON 읽기 제외)
     t0 = time.time()
     probs, _ = ensemble.predict(texts, batch_size=args.batch_size)
     elapsed = time.time() - t0
