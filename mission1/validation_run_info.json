@@ -1,0 +1,13 @@
+{
+  "device": "cuda",
+  "hardware": "NVIDIA A100-SXM4-40GB",
+  "batch_size": 16,
+  "total_parameters": 94569090,
+  "calls": 3640,
+  "predicted_segments": 41861,
+  "removed_beep_segments": 8047,
+  "fallback_calls": 1,
+  "total_seconds": 155.31450494799992,
+  "seconds_per_call": 0.04266882004065932,
+  "decision_threshold": 0.5
+}
