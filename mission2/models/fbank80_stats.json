@@ -1,0 +1,14 @@
+{
+  "feat_dim": 80,
+  "sample_rate": 16000,
+  "num_mel_bins": 80,
+  "dither": 0.0,
+  "kaldi_scale": 32768,
+  "global_mean": 9.9451,
+  "global_std": 7.7439,
+  "fbank_pad": -15.94,
+  "normalized_pad": -3.342644,
+  "sampled_segments": 4000,
+  "sampled_values": 62425680,
+  "note": "16k wav -> torchaudio.compliance.kaldi.fbank(num_mel_bins=80, sample_frequency=16000, dither=0) on wav*32768 -> (x-mean)/std. global_fixed: \ubc1c\ud654\ubcc4 CMVN \uae08\uc9c0(\ucc44\ub110 \uc808\ub300 \uc218\uc900\uc774 \ud310\ubcc4 \uc2e0\ud638)"
+}
