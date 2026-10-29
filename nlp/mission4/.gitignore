@@ -1,0 +1,14 @@
+artifacts/
+data/
+cache/
+outputs/
+*.pt
+*.pth
+*.ckpt
+*.npz
+*.npy
+*.zip
+config.local.json
+LOCAL_RUN.txt
+__pycache__/
+verification.log

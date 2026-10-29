@@ -1,0 +1,79 @@
+{
+  "test_scope": "Network-free integration with small randomly initialized local checkpoints; not model accuracy measurement",
+  "architectures": [
+    "BERT",
+    "ELECTRA",
+    "RoBERTa"
+  ],
+  "passed": [
+    "shared preprocessing and group split",
+    "prefix causality and text preservation",
+    "time tie alignment",
+    "model training and checkpoint selection",
+    "probability export and policy selection",
+    "official scorer equivalence",
+    "offline packaged inference CLI for both missions with 8kHz stereo synthetic WAV",
+    "cached/streaming CSV exact match",
+    "shared dataset mutation rejected"
+  ],
+  "real_dataset": {
+    "splits": {
+      "train": {
+        "calls": 24797,
+        "utterances": 753570,
+        "class_counts": {
+          "고열": 4407,
+          "구토": 3794,
+          "두통": 2469,
+          "복통": 5755,
+          "어지러움": 5384,
+          "열상": 2945,
+          "오심": 2840,
+          "전신쇠약": 4513,
+          "호흡곤란": 3338
+        }
+      },
+      "dev": {
+        "calls": 4402,
+        "utterances": 135757,
+        "class_counts": {
+          "고열": 778,
+          "구토": 669,
+          "두통": 436,
+          "복통": 1016,
+          "어지러움": 950,
+          "열상": 520,
+          "오심": 501,
+          "전신쇠약": 797,
+          "호흡곤란": 589
+        }
+      },
+      "validation": {
+        "calls": 3640,
+        "utterances": 111947,
+        "class_counts": {
+          "고열": 678,
+          "구토": 537,
+          "두통": 374,
+          "복통": 838,
+          "어지러움": 774,
+          "열상": 463,
+          "오심": 429,
+          "전신쇠약": 651,
+          "호흡곤란": 492
+        }
+      }
+    },
+    "quarantined_training_calls": 1,
+    "split_manifest_sha256": "3eb303489e387d46812862aa7fd11a1808a8b27824214b0886b28f9472e3cf4d",
+    "dataset_sha256": {
+      "train": "ba9ce27f2ed16bf911e2b5904ec71ee10efbeba26f2752d2954bb178e23b8d14",
+      "dev": "314bb8eb5b30a8c6f39885db53b4e342eefc46c9dbbb3dc8549dc231fab8df50",
+      "validation": "26bc0782b5eeabca8c6c963496e16fef58eabd1e4b579ffd13bf1c1f268be826"
+    }
+  },
+  "actual_dataset_wav_cli": "not run: dataset WAV files not located",
+  "full_pretrained_transformer_training": "not run",
+  "repository_base": "352666c2b8a8054fabe8ef1b32dfdffe2e0c6d6f",
+  "branch": "mission4-common-pipeline"
+}
