@@ -36,7 +36,7 @@ python nlp/mission4/preprocess.py \
 
 생성된 `artifacts/mission4_shared/data/` 전체를 팀원에게 전달합니다. 받는 사람은 그 폴더를 `data/mission4`에 놓거나 `--data_dir`로 지정합니다. 원본 ZIP 대신 JSON 디렉터리도 가능합니다.
 
-팀 배포본은 [Drive DCC/미션4](https://drive.google.com/drive/folders/1OLxbgtnhlUti4sWpljDTrxHOuMYHBaeS)의 `mission4_text_data.zip`입니다. 저장소 루트에 압축을 풀면 `data/mission4/`가 생깁니다. Colab에서는 `/content`에 풀고 `--data_dir /content/data/mission4`를 사용합니다. 실행 데이터(특히 WAV)는 공식 안내에 따라 로컬 디스크에 두고, Drive는 전달/백업 용도로 사용합니다.
+팀 배포본은 [Drive DCC/mission4/text_preprocessing](https://drive.google.com/drive/folders/1JmVgdXloGF2supT0gpWlXyOHcbxJHqbX)의 `mission4_text_data.zip`입니다. 저장소 루트에 압축을 풀면 `data/mission4/`가 생깁니다. Colab에서는 `/content`에 풀고 `--data_dir /content/data/mission4`를 사용합니다. 실행 데이터(특히 WAV)는 공식 안내에 따라 로컬 디스크에 두고, Drive는 전달/백업 용도로 사용합니다.
 
 공유본은 train 24,797통화, dev 4,402통화, 공식 Validation 3,640통화입니다. Validation과 중복된 Training 1건은 제외했습니다. JSONL 3개 외에 `split_manifest.csv`, `utterance_alignment.csv`, `excluded_calls.csv`, `audit.json`, 공식 채점용 `labels/dev`, `labels/validation`이 들어 있습니다. 모델 가중치와 음성 WAV는 포함하지 않습니다.
 
