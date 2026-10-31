@@ -96,5 +96,11 @@
       "end-to-end interrupted/resumed fitting equivalence",
       "full model GPU memory/throughput measurement"
     ]
+  },
+  "start_verification_2026_11_01": {
+    "tests_passed": 17,
+    "offline_synthetic_full_pipeline": "BERT/ELECTRA/RoBERTa passed",
+    "resume_equivalence": "tiny CPU BERT with dropout and gradient accumulation: mid-epoch and pre-dev interruptions matched exact weights, loss and dev scores",
+    "full_pretrained_training": "user authorized; launch pending"
   }
 }

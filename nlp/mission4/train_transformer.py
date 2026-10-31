@@ -125,7 +125,7 @@ def train(args):
                     progress['optimizer_steps']+=1;progress['next_batch']=step
                     if (progress['optimizer_steps']%args.save_every_steps==0
                             or time.monotonic()-last_saved_at>=args.save_every_seconds):checkpoint()
-                if step%100==0 or step==batches_per_epoch:
+                if step==1 or step%100==0 or step==batches_per_epoch:
                     print(f"epoch {epoch}/{args.epochs} batch {step}/{batches_per_epoch} loss={progress['loss_sum']/progress['weight_sum']:.5f}",flush=True)
             # Save before full dev evaluation too, so a shutdown doesn't repeat fitting.
             checkpoint()
