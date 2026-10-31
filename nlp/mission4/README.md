@@ -57,7 +57,39 @@ python nlp/mission4/evaluate_transformer.py --data_dir data/mission4 --checkpoin
 python nlp/mission4/evaluate.py --data_dir data/mission4 --checkpoint_dir nlp/mission4/artifacts/my_model --split validation
 ```
 
-`run_pipeline.py`가 위 단계와 dev 채점·실행 파일 모으기를 모두 수행합니다. 기존 `model.pt`가 있는 폴더에는 다시 학습하지 않습니다. 다른 설정/재시작은 새 폴더를 사용합니다. 완료 후 중간 단계부터 진행하려면 개별 명령을 사용하세요. 중단 지점의 optimizer 자동 재개는 아직 지원하지 않습니다.
+`run_pipeline.py`가 위 단계와 dev 채점·실행 파일 모으기를 모두 수행합니다. 기존 실행 폴더를 덮어쓰지 않습니다. 동일 설정으로 `--resume`을 지정하면 `last_training.pt`에 저장한 모델·optimizer·scheduler·난수 상태와 배치 위치에서 재개합니다. 다른 설정의 실험은 새 폴더를 사용하세요. 학습 이후 평가/패키징 도중 중단되면 재개할 때 학습은 건너뛰고 후처리를 다시 실행합니다.
+
+## 서린 모델 실험 준비 / 명시적 시작
+
+`configs/seolin_text.json`은 KF-DeBERTa → KLUE-RoBERTa-large 순서의 설정입니다. 두 공개 모델의 버전을 commit SHA로 고정합니다. 공통 설정은 3 epoch, seed 42, 배치 1 × 그래디언트 누적 4, 길이 256, stride 64, gradient checkpointing입니다. 메모리를 줄이기 위한 초기 설정이며 실제 장치에서 시간과 최대 메모리는 첫 실행 때 확인합니다.
+
+```bash
+# 이 명령은 환경·공유 데이터 해시와 실행 명령만 확인합니다. 모델 다운로드/학습 없음.
+python nlp/mission4/run_experiments.py
+
+# 학습 시작을 명시적으로 결정한 뒤에만 실행합니다.
+python nlp/mission4/run_experiments.py --start
+
+# KF-DeBERTa만 먼저 시작하거나 같은 명령으로 재개할 수 있습니다.
+python nlp/mission4/run_experiments.py --only kf_deberta --start
+```
+
+공유 ZIP을 저장소의 `data/mission4/`에 풀고 실행합니다. 개인 경로가 다르면 Git에서 제외되는 `nlp/mission4/config.local.json`에 `data_dir`, `output_root`, `device`를 지정합니다. 상대 경로는 저장소 루트 기준입니다. `device: auto`는 CUDA → MPS → CPU 순으로 선택합니다. 개인 추가 라이브러리 경로가 필요할 때만 `pythonpath` 배열을 사용합니다.
+
+- 출력은 기본적으로 `nlp/mission4/artifacts/seolin_text_v1/{kf_deberta,roberta_large}/`에 분리됩니다.
+- 15분 또는 optimizer 업데이트 1,000회 중 먼저 도달한 시점의 다음 업데이트 경계, dev 평가 직전 및 epoch 종료 시 재개 파일을 원자적으로 교체합니다. 큰 optimizer 파일을 매 배치 저장하지 않습니다. 갑자기 종료되면 **마지막 저장 이후 작업만** 다시 진행합니다. 학습 중 누적하던 미완료 gradient는 재개하지 않습니다.
+- 두 모델을 동시에 돌리지 않습니다. 중복 실행은 잠금으로 차단하고 완료한 모델은 재실행하지 않습니다.
+- `console.log`, `history.jsonl`, `launch.json`, `source_snapshot/`에 실제 로그·설정·실행 코드를 보관합니다. 재개 시 데이터/학습 설정이 바뀌면 거부합니다. 이 실행기로 시작한 경우 소스 변경도 확인합니다.
+- 전원 종료/절전 중에는 학습이 진행되지 않습니다. 다음에 같은 시작 명령을 실행해야 재개됩니다. 자동 예약 실행은 없습니다.
+- 작성 단계에서는 학습 없는 준비/저장 계약 검사만 실행했습니다. 새 재개 기능의 실제 학습 후 재현성 검사는 학습 시작 허가 후 진행합니다.
+
+학습 없이 검사하려면 다음 명령만 사용하세요. 아래 두 테스트 클래스는 optimizer 업데이트를 실행하지 않습니다.
+
+```bash
+PYTHONPATH=nlp/mission4/tests python -m unittest test_preparation.PreparationTests test_common_pipeline.CommonContractTests -v
+```
+
+Colab용 `mission4_experiments_seolin.ipynb` 역시 `START_TRAINING = False`가 기본입니다. 실행 출력을 저장한 노트북을 최종 제출 학습 기록으로 사용합니다.
 
 ## 공통 출력
 

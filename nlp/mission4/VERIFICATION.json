@@ -75,5 +75,26 @@
   "actual_dataset_wav_cli": "not run: dataset WAV files not located",
   "full_pretrained_transformer_training": "not run",
   "repository_base": "352666c2b8a8054fabe8ef1b32dfdffe2e0c6d6f",
-  "branch": "mission4-common-pipeline"
+  "branch": "mission4-common-pipeline",
+  "prior_pipeline_verification_commit": "bd78bd4",
+  "preparation_2026_11_01": {
+    "status": "code prepared; waiting for explicit training start",
+    "training_started": false,
+    "pretrained_weights_downloaded": false,
+    "non_training_tests_passed": 15,
+    "checked": [
+      "source syntax",
+      "default runner cannot launch fitting",
+      "shared dataset and manifest hashes",
+      "official label counts",
+      "MPS availability and runtime imports",
+      "checkpoint serialization and atomic replacement",
+      "resume shuffle/RNG/config contracts"
+    ],
+    "not_run": [
+      "optimizer updates or full model fitting",
+      "end-to-end interrupted/resumed fitting equivalence",
+      "full model GPU memory/throughput measurement"
+    ]
+  }
 }

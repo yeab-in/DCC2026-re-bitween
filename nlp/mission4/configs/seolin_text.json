@@ -1,0 +1,34 @@
+{
+  "data_dir": "data/mission4",
+  "output_root": "nlp/mission4/artifacts/seolin_text_v1",
+  "device": "auto",
+  "defaults": {
+    "epochs": 3,
+    "batch_size": 1,
+    "gradient_accumulation_steps": 4,
+    "gradient_checkpointing": true,
+    "max_length": 256,
+    "stride": 64,
+    "learning_rate": 0.00002,
+    "weight_decay": 0.01,
+    "warmup_ratio": 0.1,
+    "prefixes_per_call": 6,
+    "pos_weight_power": 0.5,
+    "pooling": "max",
+    "seed": 42,
+    "save_every_steps": 1000,
+    "save_every_seconds": 900
+  },
+  "experiments": [
+    {
+      "name": "kf_deberta",
+      "model_name": "kakaobank/kf-deberta-base",
+      "revision": "363b171d71443b0874b0bf9cea053eb5b1650633"
+    },
+    {
+      "name": "roberta_large",
+      "model_name": "klue/roberta-large",
+      "revision": "28d911204e9022eda172571ca8cc61eaffd942f7"
+    }
+  ]
+}

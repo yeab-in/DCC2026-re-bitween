@@ -1,6 +1,7 @@
 """One Hugging Face encoder adapter shared by every model_name experiment."""
 from __future__ import annotations
 import json
+import os
 from pathlib import Path
 import numpy as np
 import torch
@@ -38,31 +39,42 @@ class SymptomModel(nn.Module):
                             for i in range(int(mapping.max().item())+1)])
 
 
-def create_pretrained(model_name,pooling,local_files_only=False):
-    tokenizer=AutoTokenizer.from_pretrained(model_name,use_fast=True,local_files_only=local_files_only,trust_remote_code=False)
+def create_pretrained(model_name,pooling,local_files_only=False,revision=None):
+    tokenizer=AutoTokenizer.from_pretrained(model_name,use_fast=True,local_files_only=local_files_only,trust_remote_code=False,revision=revision)
     if not tokenizer.is_fast:raise ValueError('A fast tokenizer with overflow mapping is required.')
-    backbone=AutoModel.from_pretrained(model_name,local_files_only=local_files_only,trust_remote_code=False)
+    backbone=AutoModel.from_pretrained(model_name,local_files_only=local_files_only,trust_remote_code=False,revision=revision)
     if tokenizer.pad_token_id is None:
         if tokenizer.eos_token_id is None:raise ValueError('Tokenizer needs a pad token or EOS token.')
         tokenizer.pad_token=tokenizer.eos_token
     return tokenizer,SymptomModel(backbone,pooling)
 
 
-def save_model(path,model,tokenizer,args,provenance):
-    path=Path(path);path.parent.mkdir(parents=True,exist_ok=True)
-    tokenizer.save_pretrained(path.parent/'tokenizer')
+def model_payload(model,args,provenance):
     # Primitive metadata + tensors only: safe, offline weights_only loading.
-    payload=dict(format_version=1,classes=CLASSES,preprocess_version=PREPROCESS_VERSION,
+    return dict(format_version=1,classes=CLASSES,preprocess_version=PREPROCESS_VERSION,
         backbone_config=json.loads(model.backbone.config.to_json_string(use_diff=False)),
         state_dict={k:v.detach().cpu() for k,v in model.state_dict().items()},
         tokenizer_dir='tokenizer',settings=dict(max_length=args.max_length,stride=args.stride,pooling=args.pooling),
         provenance=provenance)
-    torch.save(payload,path)
 
 
-def load_model(path,device='cpu'):
+def atomic_torch_save(payload,path):
+    path=Path(path);path.parent.mkdir(parents=True,exist_ok=True)
+    temporary=path.with_name(path.name+'.tmp')
+    with temporary.open('wb') as file:
+        torch.save(payload,file);file.flush();os.fsync(file.fileno())
+    os.replace(temporary,path)
+
+
+def save_model(path,model,tokenizer,args,provenance):
+    path=Path(path);path.parent.mkdir(parents=True,exist_ok=True)
+    tokenizer.save_pretrained(path.parent/'tokenizer')
+    atomic_torch_save(model_payload(model,args,provenance),path)
+
+
+def load_model(path,device='cpu',payload=None):
     path=Path(path)
-    ckpt=torch.load(path,map_location='cpu',weights_only=True)
+    ckpt=payload if payload is not None else torch.load(path,map_location='cpu',weights_only=True)
     if ckpt['classes']!=CLASSES or ckpt['preprocess_version']!=PREPROCESS_VERSION:raise ValueError('Checkpoint contract differs.')
     cfg=dict(ckpt['backbone_config']);model_type=cfg.pop('model_type')
     config=AutoConfig.for_model(model_type,**cfg)

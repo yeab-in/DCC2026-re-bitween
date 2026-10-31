@@ -25,7 +25,7 @@ def package(checkpoint_dir):
     training=dest/'training';training.mkdir(exist_ok=True)
     for name in ['train_transformer.py','evaluate_transformer.py','evaluate.py','tune_policy.py','run_pipeline.py',
                  'preprocess.py','config.py','data_utils.py','metrics.py','model_code.py','policy.py','prepare.py',
-                 'text_features.py','requirements.txt','README.md','inference.py','mission4_common_seolin.ipynb']:
+                 'text_features.py','training_state.py','requirements.txt','README.md','inference.py','mission4_common_seolin.ipynb']:
         shutil.copy2(root/name,training/name)
     shutil.copytree(root/'official',training/'official',dirs_exist_ok=True,ignore=shutil.ignore_patterns('__pycache__'))
     for name in ['history.jsonl','run_config.json','provenance.json','training_summary.json']:
