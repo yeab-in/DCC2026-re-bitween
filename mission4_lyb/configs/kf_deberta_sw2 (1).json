@@ -1,0 +1,26 @@
+{
+  "args": {
+    "model": "beomi/KcELECTRA-base-v2022",
+    "out_dir": "/content/drive/MyDrive/data/outputs/smoke",
+    "data_dir": "/content/data",
+    "epochs": 1,
+    "lr": 3e-05,
+    "bs": 32,
+    "per_call": 1,
+    "dev_per_call": 3,
+    "max_len": 512,
+    "seed": 42
+  },
+  "best": 0.5214653540325634,
+  "history": [
+    {
+      "epoch": 1,
+      "scores": {
+        "0.3": 0.5185283352265556,
+        "0.4": 0.5214653540325634,
+        "0.5": 0.5187315410829232,
+        "0.6": 0.5158929698346585
+      }
+    }
+  ]
+}
