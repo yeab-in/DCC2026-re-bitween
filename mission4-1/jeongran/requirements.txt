@@ -6,3 +6,9 @@ safetensors==0.8.0
 sentencepiece==0.2.2
 numpy==2.5.4
 tqdm==4.70.1
+# Decoder LLM + LoRA (notebooks/train_causal.py)
+peft==0.21.2
+bitsandbytes==0.50.2
+accelerate==1.15.0
+# 음성 특징 추출 (tools/extract_whisper_feats.py, C 모델 데이터 로더용)
+soundfile==0.14.0
