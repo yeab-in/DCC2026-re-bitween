@@ -1,0 +1,8 @@
+# 학습 환경 (.venv, pip freeze 기준). torch는 CUDA 12.8 빌드다.
+torch==2.11.0
+transformers==5.21.1
+tokenizers==0.23.3
+safetensors==0.8.0
+sentencepiece==0.2.2
+numpy==2.5.4
+tqdm==4.70.1
