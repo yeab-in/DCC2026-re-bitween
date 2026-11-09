@@ -1,0 +1,27 @@
+{
+  "kc": {
+    "model": "beomi/KcELECTRA-base-v2022",
+    "revision": "87285578b4686b6d190abd40e947a2a416add6de",
+    "checkpoint_sha256": "ff836272235e031c0b8e10982e6b7bf3755a2e9720c07238c86d619d728abe3e"
+  },
+  "ko": {
+    "model": "monologg/koelectra-base-v3-discriminator",
+    "revision": "68b30cd259f34a4b5aa8786392612ba2a2617fcc",
+    "checkpoint_sha256": "220001bea7818400e2c0a6282eebd966b60955ed531cc09d23696b56c29bfb62"
+  },
+  "kykim": {
+    "model": "kykim/electra-kor-base",
+    "revision": "8599418d72f5dcb21ae3972ba2405f88c819b195",
+    "checkpoint_sha256": "e1a79a1824c1cea3dc91f92a4621bb25c2f7c40eb927fb872e9fa7160a42ce62"
+  },
+  "md": {
+    "model": "microsoft/mdeberta-v3-base",
+    "revision": "a0484667b22365f84929a935b5e50a51f71f159d",
+    "checkpoint_sha256": "d37604cdc78ce09bb2fcd05c91f7e39ef857ec3abeabf4f714cfca91ae7d38e8"
+  },
+  "roberta": {
+    "model": "klue/roberta-large",
+    "revision": "28d911204e9022eda172571ca8cc61eaffd942f7",
+    "checkpoint_sha256": "15298ffd9b376020997ff582880a40e2c2b42ce9170886e77ac95a9a71eaac65"
+  }
+}
