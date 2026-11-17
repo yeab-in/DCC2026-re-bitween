@@ -15,7 +15,7 @@
 
 ## 가중치·확률 파일 (외부 공유)
 GitHub 100MB 제한으로 저장소에 넣지 않았다. 1GB 넘는 파일은 파일별 `.zip`이다. 무결성은 `MANIFEST.tsv`의 sha256으로 확인한다.
-링크: (공유 링크 추가 예정)
+위치: NAS `\\imsnas\homes\개인공간\강정란\Mission4\jeongran2` (28개, 4.66GB)
 
 ```
 weights/{모델}/best.pt            최종 앙상블 5개 (KLUE는 best.pt.zip)
