@@ -1,0 +1,32 @@
+{
+  "test_score": 0.5386948047700735,
+  "test_empty": 0.008500558659217877,
+  "n_steps": 111875,
+  "members": [
+    {
+      "name": "final_qwen25_14b_a1_ema_ev4",
+      "weight": 0.3333333333333333,
+      "test_score_single": 0.5344320031185033
+    },
+    {
+      "name": "final_qwen3_14b_a1_ema_ev4",
+      "weight": 0.16666666666666666,
+      "test_score_single": 0.5291974517608354
+    },
+    {
+      "name": "final_klue_tapt_labelattn_ema_awp_kd05_rdrop1",
+      "weight": 0.16666666666666666,
+      "test_score_single": 0.5291186869476883
+    },
+    {
+      "name": "final_kcelectra_labelattn_ema_awp_pw_kd05",
+      "weight": 0.16666666666666666,
+      "test_score_single": 0.5273871136565664
+    },
+    {
+      "name": "audio_probe_hubert_tapt2_r2_ema",
+      "weight": 0.16666666666666666,
+      "test_score_single": 0.43688214937297576
+    }
+  ]
+}
