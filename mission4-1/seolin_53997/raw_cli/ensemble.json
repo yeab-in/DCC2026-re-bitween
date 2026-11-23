@@ -1,0 +1,7 @@
+[
+ {"kind":"causal","weights":"q25.pt","votes":2},
+ {"kind":"causal","weights":"q3.pt","votes":1},
+ {"kind":"text","weights":"klue/weights.pt","base":"klue","votes":1},
+ {"kind":"text","weights":"kc.pt","base":"beomi/KcELECTRA-base-v2022","votes":1},
+ {"kind":"audio","weights":"audio_probe.pt","base":"hubert","votes":1}
+]
