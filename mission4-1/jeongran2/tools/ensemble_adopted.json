@@ -1,0 +1,11 @@
+{
+  "_note": "4-1 채택 앙상블 (2026-11-17 사용자 결정: 텍스트 4개를 train+dev 최종 재학습 모델로 교체). 확률 평균, picks 가중치 = 개수/6, 임계값 0.5. 설정·epoch는 train 학습 + dev 선택으로 정했고(기존 구성 dev 0.5458), 최종 모델은 dev까지 학습해 dev 점수가 없다. test(Validation) 0.5387 (기존 구성 0.5372). HuBERT는 재학습하지 않았다.",
+  "threshold": 0.5,
+  "members": [
+    {"name": "final_qwen25_14b_a1_ema_ev4", "picks": 2, "dir": "D:/Mission4_ckpt/final_qwen25_14b_a1_ema_ev4", "script": "notebooks/train_causal.py", "pretrained": "E:/Mission4_pretrained/Qwen2.5-14B"},
+    {"name": "final_qwen3_14b_a1_ema_ev4", "picks": 1, "dir": "D:/Mission4_ckpt/final_qwen3_14b_a1_ema_ev4", "script": "notebooks/train_causal.py", "pretrained": "E:/Mission4_pretrained/Qwen3-14B-Base"},
+    {"name": "final_klue_tapt_labelattn_ema_awp_kd05_rdrop1", "picks": 1, "dir": "D:/Mission4_ckpt/final_klue_tapt_labelattn_ema_awp_kd05_rdrop1", "script": "notebooks/train_text.py", "pretrained": "ckpt/pretrained/klue-roberta-large-tapt"},
+    {"name": "final_kcelectra_labelattn_ema_awp_pw_kd05", "picks": 1, "dir": "D:/Mission4_ckpt/final_kcelectra_labelattn_ema_awp_pw_kd05", "script": "notebooks/train_text.py", "pretrained": "ckpt/pretrained/KcELECTRA-base-v2022"},
+    {"name": "audio_probe_hubert_tapt2_r2_ema", "picks": 1, "dir": "ckpt/audio_probe_hubert_tapt2_r2_ema", "script": "notebooks/train_audio_probe.py", "features": "HuBERT TAPT2 (tools/extract_hubert_feats.py)"}
+  ]
+}
