@@ -1,61 +1,59 @@
-# 미션 4-1 증상별 앙상블
+# 미션 4-1 고정 비중 성능 재현
 
-## 방법
-정란님이 제공한 원본 다섯 모델의 저장된 예측 확률을 사용했습니다.
-증상마다 모델 비중을 다르게 적용했습니다.
-최종 판정 임계값은 모든 증상에서 0.5입니다.
-추가 학습한 모델은 최종 조합에 사용하지 않았습니다.
+이 공유본의 목적은 **정란님이 저장한 최종 모델의 예측 확률에 채은의 고정 비중을 적용해 점수를 확인**하는 것입니다.
+실제 모델 추론, 학습, 비중 탐색은 실행하지 않습니다. GPU가 필요하지 않습니다.
 
-## 검증 결과
-- Validation A: 0.542413
-- 대회 제공 score.py 출력: 0.5424
-- 평가 대상: 3,638통화 / 111,875개 발화
-- 기존 공통 비중 점수: 0.539250
+## 포함한 파일
 
-검증 데이터에서 점수를 확인하며 비중을 선택한 결과입니다.
-팀원의 3,640통화 평가와는 대상 수가 다릅니다.
-실제 모델을 처음부터 실행하는 전체 추론 재현은 아직 미확인입니다.
+- `verify_score.py`: 확률 정렬·고정 비중 결합·대회 제공 채점 함수 실행
+- `class_weights.json`: 증상별 비중, 사용한 최종 모델 폴더, 선택 과정 기록
+- `requirements.txt`: 필요한 패키지
+- `colab_verify.ipynb`: 드라이브를 연결해 실행하는 미실행 예제 노트북
 
-## 포함 파일
-- make_predictions.py: 최종 비중을 적용해 예측 CSV 생성
-- search_class_weights.py: 증상별 비중 탐색
-- class_weights.json: 코랩에서 저장한 최종 비중
-- official_score.txt: 공식 채점 실행 기록
-- requirements.txt: 실행에 필요한 패키지
+## 별도로 준비할 파일
 
-파이썬 파일은 코랩 실험을 공유용으로 정리한 코드입니다.
-정리한 독립 실행 파일의 전체 데이터 재실행은 아직 미확인입니다.
-모델 가중치, 원본 데이터, 예측 확률 파일은 포함하지 않습니다.
+| 파일 | 어디서 가져오나요? | 사용하는 내용 |
+| --- | --- | --- |
+| `4-1ensemble.zip` | 정란님이 공유한 드라이브 파일 | `jeongran2/probs/`의 최종 모델별 `test_probs_best.csv` |
+| `mission4_text_data.zip` | 팀 공통 전처리 데이터 | `data/mission4/validation.jsonl`의 정답과 발화 수 |
+| `참가자 공개용.zip` | 대회 운영사무국 제공 자료 | 원본 `score.py` |
 
-## 준비
-정란님 공유 파일 4-1ensemble.zip을 별도로 준비합니다.
-압축 내부 jeongran2/probs 아래의 test_probs_best.csv를 사용합니다.
+세 ZIP은 압축을 풀지 않아도 됩니다. 모델 가중치나 큐웬 기본 모델을 다운로드할 필요도 없습니다.
+기존 개인 드라이브 구성에서는 세 파일이 모두 `내 드라이브/DCC/mission4/input/`에 있습니다.
+데이터와 채점 파일은 각 팀원이 별도로 준비하고 경로를 지정합니다.
+
+정란님·서린님의 기존 코드 전체를 이 공유본에 중복 포함하지 않습니다.
+실제 추론 코드가 필요한 경우 저장소 PR #19의 `mission4-1/seolin_53997/raw_cli/`,
+원본 모델 구조는 `mission4-1/jeongran2/src/m4/`를 참고하십시오.
+원본 학습 코드·기록은 `mission4-1/jeongran2/notebooks/`와 `mission4-1/jeongran2/results/`에 있습니다.
+이 참고 경로들은 현재 점수 재현 스크립트 실행에는 필요하지 않습니다.
+
+## 실행
+
+이 폴더에서 다음과 같이 실행합니다.
 
 ```bash
 pip install -r requirements.txt
+python verify_score.py --bundle "/경로/4-1ensemble.zip" --data-zip "/경로/mission4_text_data.zip" --official-zip "/경로/참가자 공개용.zip" --output-dir outputs/score_verification
 ```
 
-## 최종 예측 생성
-```bash
-python make_predictions.py --bundle "/경로/4-1ensemble.zip" --weights class_weights.json --output "/결과/mission4-1.csv"
-```
+코랩에서는 `colab_verify.ipynb`를 열고, 코드 폴더와 입력 ZIP의 위치를 맞춰 실행합니다.
 
-## 비중 탐색 재실행
-기존 최종 비중을 사용할 때는 탐색을 다시 실행할 필요가 없습니다.
-검증 JSONL에는 label_file, labels, utterances가 필요합니다.
+## 평가와 해석
 
-```bash
-python search_class_weights.py --bundle "/경로/4-1ensemble.zip" --labels "/경로/validation.jsonl" --output-dir "/결과/새탐색"
-```
+- 대상: 공식 Validation 중 3,638통화 / 111,875발화
+- 기대 점수: 약 **0.543062**
+- 공식 네 자리 출력: **0.5431**
+- 증상 판정 임계값: 전부 **0.5**
+- 최종 모델: 큐웬2.5, 큐웬3, 케이씨일렉트라, 로버타, 음성 모델
+- 제외 통화: `651e4f2166d8da7dcba97202_20220806.json`, `651e4aaacb7c8f4a6a1ff901_20220501.json`
 
-## 공식 채점
-score.py와 원본 라벨 JSON 폴더를 별도로 준비합니다.
-기존 결과와 비교할 때는 동일한 3,638통화를 사용합니다.
+공통 JSONL의 정답·발화 수로 대회 `GoldSample`을 구성하고, 제공된 `score_single` 함수를 수정 없이 사용합니다.
+정답은 채점에만 사용하며, 확률 결합에는 입력하지 않습니다.
+결과는 예측 CSV와 `evaluation.json`으로 저장합니다. 공식 채점 코드의 해시도 남깁니다.
 
-```bash
-python "/경로/score.py" --mission 4-1 --pred "/결과/mission4-1.csv" --label_dir "/경로/검증라벨"
-```
 
-## 제출용 코드
-이 코드는 저장된 확률을 이용하는 실험 재현용입니다.
-최종 제출에는 실제 모델 추론의 출력에 증상별 비중을 연결해야 합니다.
+## 공유 범위
+
+이 파일들은 팀원의 **성능 재현 확인용**입니다. 새 통화를 예측하는 제출용 `inference.py`를 대신하지 않습니다.
+앞서 만든 실제 추론 패키지는 별도로 보관합니다.
