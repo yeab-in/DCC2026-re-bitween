@@ -222,3 +222,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+mission4/**/*.pt
+mission4/**/*.bin
+mission4/**/*.safetensors
