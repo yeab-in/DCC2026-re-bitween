@@ -1,0 +1,108 @@
+[2026-11-09 15:25:27] args {"train": "C:\\Users\\User\\Desktop\\wavvec\\Mission4\\prepared\\text\\train.jsonl", "val": "C:\\Users\\User\\Desktop\\wavvec\\Mission4\\prepared\\text\\dev.jsonl", "test": "C:\\Users\\User\\Desktop\\wavvec\\Mission4\\prepared\\text\\validation.jsonl", "load_4bit": "1", "pretrained": "E:/Mission4_pretrained/Qwen2.5-14B", "out_dir": "E:\\Mission4_ckpt\\qwen25_14b_a1_ema_ev4", "loss": "bce_jaccard", "focal_gamma": "2.0", "jaccard_weight": "1.0", "atleast1": "1.0", "epochs": "5", "patience": "8", "max_calls": "8", "max_tokens": "4096", "val_max_tokens": "32768", "grad_accum": "4", "lr": "0.0001", "weight_decay": "0.01", "warmup_ratio": "0.06", "lora_r": "16", "lora_alpha": "32", "lora_dropout": "0.05", "head_dropout": "0.1", "grad_ckpt": "1", "evals_per_epoch": "4", "predict_train": "0", "ema": "0.999", "num_workers": "2", "seed": "42", "device": "cuda:0", "limit_calls": "0"}
+[2026-11-09 15:25:27] 토큰화 완료 38s | bos 151643 sep [198] pad 151643 | train 통화 24797 | val 통화 4402 | val step 135757
+[2026-11-09 15:25:27] 통화 토큰 수 mean 424 p50 391 p95 754 max 1361
+[2026-11-09 15:25:45] 학습 파라미터 68.86M / 전체 7454M
+[2026-11-09 15:25:45] batch/epoch 약 3455 | optimizer step/epoch 864 | 총 step 4320
+[2026-11-09 15:42:34] epoch 1 iter 200/3452 train_loss 1.4581 lr 1.93e-05
+[2026-11-09 15:59:27] epoch 1 iter 400/3452 train_loss 1.4311 lr 3.86e-05
+[2026-11-09 16:15:40] epoch 1 iter 600/3452 train_loss 1.4171 lr 5.79e-05
+[2026-11-09 16:32:25] epoch 1 iter 800/3452 train_loss 1.3260 lr 7.72e-05
+[2026-11-09 16:52:16] epoch 0.25 | train_loss(bce_jaccard) 1.2966 bce 0.4710 acc 0.1426 macroF1 0.2394 score 0.2152 | val_loss 0.3535 acc 0.3899 macroF1 0.4958 score 0.5075 | last-step acc 0.4809 macroF1 0.5849 score 0.6186 | empty 0.054 | train 4333s val 858s | peak mem 19.7GB
+[2026-11-09 16:52:16]   val F1 고열=0.597 구토=0.467 두통=0.385 복통=0.616 어지러움=0.552 열상=0.756 오심=0.001 전신쇠약=0.516 호흡곤란=0.572
+[2026-11-09 16:52:18]   best 갱신 (epoch 0.25, val_score 0.5075) -> best.pt, mission4-1_val.csv, val_probs_best.csv 저장
+[2026-11-09 17:03:44] epoch 1 iter 1000/3452 train_loss 0.9770 lr 9.65e-05
+[2026-11-09 17:20:28] epoch 1 iter 1200/3452 train_loss 0.9525 lr 9.90e-05
+[2026-11-09 17:37:23] epoch 1 iter 1400/3452 train_loss 0.9566 lr 9.78e-05
+[2026-11-09 17:53:48] epoch 1 iter 1600/3452 train_loss 0.9544 lr 9.65e-05
+[2026-11-09 18:19:16] epoch 0.5 | train_loss(bce_jaccard) 0.9576 bce 0.3703 acc 0.3653 macroF1 0.5056 score 0.5048 | val_loss 0.3430 acc 0.3971 macroF1 0.5197 score 0.5256 | last-step acc 0.4882 macroF1 0.6145 score 0.6375 | empty 0.042 | train 4358s val 860s | peak mem 19.7GB
+[2026-11-09 18:19:16]   val F1 고열=0.610 구토=0.473 두통=0.437 복통=0.639 어지러움=0.566 열상=0.762 오심=0.064 전신쇠약=0.535 호흡곤란=0.591
+[2026-11-09 18:19:18]   best 갱신 (epoch 0.5, val_score 0.5256) -> best.pt, mission4-1_val.csv, val_probs_best.csv 저장
+[2026-11-09 18:25:23] epoch 1 iter 1800/3452 train_loss 0.9269 lr 9.53e-05
+[2026-11-09 18:41:50] epoch 1 iter 2000/3452 train_loss 0.9073 lr 9.41e-05
+[2026-11-09 18:58:32] epoch 1 iter 2200/3452 train_loss 0.9211 lr 9.28e-05
+[2026-11-09 19:15:09] epoch 1 iter 2400/3452 train_loss 0.9319 lr 9.16e-05
+[2026-11-09 19:45:19] epoch 0.75 | train_loss(bce_jaccard) 0.9256 bce 0.3562 acc 0.3831 macroF1 0.5134 score 0.5196 | val_loss 0.3457 acc 0.3966 macroF1 0.5273 score 0.5295 | last-step acc 0.4905 macroF1 0.6253 score 0.6432 | empty 0.043 | train 4300s val 861s | peak mem 19.7GB
+[2026-11-09 19:45:19]   val F1 고열=0.612 구토=0.485 두통=0.435 복통=0.638 어지러움=0.573 열상=0.766 오심=0.104 전신쇠약=0.541 호흡곤란=0.592
+[2026-11-09 19:45:20]   best 갱신 (epoch 0.75, val_score 0.5295) -> best.pt, mission4-1_val.csv, val_probs_best.csv 저장
+[2026-11-09 19:45:56] epoch 1 iter 2600/3452 train_loss 0.8414 lr 9.04e-05
+[2026-11-09 20:02:36] epoch 1 iter 2800/3452 train_loss 0.9284 lr 8.91e-05
+[2026-11-09 20:19:30] epoch 1 iter 3000/3452 train_loss 0.9417 lr 8.79e-05
+[2026-11-09 20:36:01] epoch 1 iter 3200/3452 train_loss 0.9374 lr 8.67e-05
+[2026-11-09 20:52:33] epoch 1 iter 3400/3452 train_loss 0.9299 lr 8.54e-05
+[2026-11-09 21:11:01] epoch 1.0 | train_loss(bce_jaccard) 0.9283 bce 0.3612 acc 0.3773 macroF1 0.5221 score 0.5227 | val_loss 0.3445 acc 0.3965 macroF1 0.5257 score 0.5346 | last-step acc 0.4943 macroF1 0.6240 score 0.6445 | empty 0.018 | train 4282s val 859s | peak mem 19.7GB
+[2026-11-09 21:11:01]   val F1 고열=0.614 구토=0.483 두통=0.458 복통=0.641 어지러움=0.560 열상=0.761 오심=0.092 전신쇠약=0.543 호흡곤란=0.580
+[2026-11-09 21:11:03]   best 갱신 (epoch 1.0, val_score 0.5346) -> best.pt, mission4-1_val.csv, val_probs_best.csv 저장
+[2026-11-09 21:27:33] epoch 2 iter 200/3455 train_loss 0.8661 lr 8.39e-05
+[2026-11-09 21:44:24] epoch 2 iter 400/3455 train_loss 0.8862 lr 8.27e-05
+[2026-11-09 22:01:14] epoch 2 iter 600/3455 train_loss 0.8885 lr 8.14e-05
+[2026-11-09 22:18:00] epoch 2 iter 800/3455 train_loss 0.8949 lr 8.02e-05
+[2026-11-09 22:37:45] epoch 1.25 | train_loss(bce_jaccard) 0.8972 bce 0.3493 acc 0.3948 macroF1 0.5363 score 0.5366 | val_loss 0.3476 acc 0.4001 macroF1 0.5293 score 0.5375 | last-step acc 0.4911 macroF1 0.6271 score 0.6454 | empty 0.016 | train 4343s val 859s | peak mem 19.7GB
+[2026-11-09 22:37:45]   val F1 고열=0.620 구토=0.483 두통=0.451 복통=0.637 어지러움=0.575 열상=0.768 오심=0.099 전신쇠약=0.543 호흡곤란=0.589
+[2026-11-09 22:37:46]   best 갱신 (epoch 1.25, val_score 0.5375) -> best.pt, mission4-1_val.csv, val_probs_best.csv 저장
+[2026-11-09 22:48:49] epoch 2 iter 1000/3455 train_loss 0.8852 lr 7.90e-05
+[2026-11-09 23:05:22] epoch 2 iter 1200/3455 train_loss 0.8848 lr 7.77e-05
+[2026-11-09 23:21:58] epoch 2 iter 1400/3455 train_loss 0.8933 lr 7.65e-05
+[2026-11-09 23:38:46] epoch 2 iter 1600/3455 train_loss 0.8925 lr 7.53e-05
+[2026-11-10 00:03:56] epoch 1.5 | train_loss(bce_jaccard) 0.8898 bce 0.3469 acc 0.3981 macroF1 0.5436 score 0.5388 | val_loss 0.3492 acc 0.3979 macroF1 0.5336 score 0.5373 | last-step acc 0.4945 macroF1 0.6361 score 0.6494 | empty 0.018 | train 4297s val 873s | peak mem 19.7GB
+[2026-11-10 00:03:56]   val F1 고열=0.617 구토=0.482 두통=0.460 복통=0.638 어지러움=0.572 열상=0.775 오심=0.129 전신쇠약=0.545 호흡곤란=0.585
+[2026-11-10 00:09:58] epoch 2 iter 1800/3455 train_loss 0.9475 lr 7.40e-05
+[2026-11-10 00:26:23] epoch 2 iter 2000/3455 train_loss 0.8856 lr 7.28e-05
+[2026-11-10 00:42:41] epoch 2 iter 2200/3455 train_loss 0.8806 lr 7.16e-05
+[2026-11-10 00:59:24] epoch 2 iter 2400/3455 train_loss 0.8751 lr 7.04e-05
+[2026-11-10 01:29:23] epoch 1.75 | train_loss(bce_jaccard) 0.8699 bce 0.3389 acc 0.4112 macroF1 0.5464 score 0.5525 | val_loss 0.3521 acc 0.4035 macroF1 0.5308 score 0.5393 | last-step acc 0.4977 macroF1 0.6321 score 0.6488 | empty 0.015 | train 4268s val 860s | peak mem 19.7GB
+[2026-11-10 01:29:23]   val F1 고열=0.615 구토=0.480 두통=0.452 복통=0.640 어지러움=0.575 열상=0.766 오심=0.119 전신쇠약=0.546 호흡곤란=0.585
+[2026-11-10 01:29:25]   best 갱신 (epoch 1.75, val_score 0.5393) -> best.pt, mission4-1_val.csv, val_probs_best.csv 저장
+[2026-11-10 01:30:10] epoch 2 iter 2600/3455 train_loss 0.7509 lr 6.91e-05
+[2026-11-10 01:47:25] epoch 2 iter 2800/3455 train_loss 0.8627 lr 6.79e-05
+[2026-11-10 02:03:50] epoch 2 iter 3000/3455 train_loss 0.8684 lr 6.67e-05
+[2026-11-10 02:20:50] epoch 2 iter 3200/3455 train_loss 0.8794 lr 6.54e-05
+[2026-11-10 02:37:45] epoch 2 iter 3400/3455 train_loss 0.8790 lr 6.42e-05
+[2026-11-10 02:56:41] epoch 2.0 | train_loss(bce_jaccard) 0.8796 bce 0.3453 acc 0.4058 macroF1 0.5507 score 0.5462 | val_loss 0.3520 acc 0.4002 macroF1 0.5340 score 0.5377 | last-step acc 0.4964 macroF1 0.6365 score 0.6494 | empty 0.022 | train 4377s val 859s | peak mem 19.7GB
+[2026-11-10 02:56:41]   val F1 고열=0.618 구토=0.485 두통=0.448 복통=0.644 어지러움=0.567 열상=0.760 오심=0.147 전신쇠약=0.549 호흡곤란=0.590
+[2026-11-10 03:13:18] epoch 3 iter 200/3453 train_loss 0.7870 lr 6.26e-05
+[2026-11-10 03:30:07] epoch 3 iter 400/3453 train_loss 0.8059 lr 6.14e-05
+[2026-11-10 03:46:56] epoch 3 iter 600/3453 train_loss 0.8074 lr 6.02e-05
+[2026-11-10 04:03:56] epoch 3 iter 800/3453 train_loss 0.8027 lr 5.89e-05
+[2026-11-10 04:23:26] epoch 2.25 | train_loss(bce_jaccard) 0.8025 bce 0.3149 acc 0.4518 macroF1 0.5892 score 0.5922 | val_loss 0.3646 acc 0.4002 macroF1 0.5331 score 0.5379 | last-step acc 0.4952 macroF1 0.6359 score 0.6467 | empty 0.011 | train 4345s val 859s | peak mem 19.7GB
+[2026-11-10 04:23:26]   val F1 고열=0.616 구토=0.480 두통=0.452 복통=0.636 어지러움=0.567 열상=0.765 오심=0.159 전신쇠약=0.542 호흡곤란=0.579
+[2026-11-10 04:34:27] epoch 3 iter 1000/3453 train_loss 0.8123 lr 5.77e-05
+[2026-11-10 04:51:12] epoch 3 iter 1200/3453 train_loss 0.8175 lr 5.65e-05
+[2026-11-10 05:08:02] epoch 3 iter 1400/3453 train_loss 0.8099 lr 5.52e-05
+[2026-11-10 05:24:54] epoch 3 iter 1600/3453 train_loss 0.8125 lr 5.40e-05
+[2026-11-10 05:49:48] epoch 2.5 | train_loss(bce_jaccard) 0.8082 bce 0.3169 acc 0.4523 macroF1 0.5910 score 0.5839 | val_loss 0.3703 acc 0.3983 macroF1 0.5347 score 0.5356 | last-step acc 0.4975 macroF1 0.6391 score 0.6477 | empty 0.015 | train 4321s val 861s | peak mem 19.7GB
+[2026-11-10 05:49:48]   val F1 고열=0.617 구토=0.478 두통=0.452 복통=0.637 어지러움=0.562 열상=0.764 오심=0.178 전신쇠약=0.540 호흡곤란=0.585
+[2026-11-10 05:55:39] epoch 3 iter 1800/3453 train_loss 0.8248 lr 5.28e-05
+[2026-11-10 06:12:33] epoch 3 iter 2000/3453 train_loss 0.8236 lr 5.15e-05
+[2026-11-10 06:29:25] epoch 3 iter 2200/3453 train_loss 0.8117 lr 5.03e-05
+[2026-11-10 06:45:58] epoch 3 iter 2400/3453 train_loss 0.8078 lr 4.91e-05
+[2026-11-10 07:16:35] epoch 2.75 | train_loss(bce_jaccard) 0.8057 bce 0.3173 acc 0.4533 macroF1 0.5848 score 0.5853 | val_loss 0.3726 acc 0.3955 macroF1 0.5323 score 0.5327 | last-step acc 0.4896 macroF1 0.6356 score 0.6435 | empty 0.020 | train 4334s val 873s | peak mem 19.7GB
+[2026-11-10 07:16:35]   val F1 고열=0.613 구토=0.478 두통=0.443 복통=0.640 어지러움=0.566 열상=0.763 오심=0.172 전신쇠약=0.531 호흡곤란=0.585
+[2026-11-10 07:17:17] epoch 3 iter 2600/3453 train_loss 0.8409 lr 4.78e-05
+[2026-11-10 07:33:35] epoch 3 iter 2800/3453 train_loss 0.7993 lr 4.66e-05
+[2026-11-10 07:50:11] epoch 3 iter 3000/3453 train_loss 0.8059 lr 4.54e-05
+[2026-11-10 08:06:50] epoch 3 iter 3200/3453 train_loss 0.7993 lr 4.42e-05
+[2026-11-10 08:23:29] epoch 3 iter 3400/3453 train_loss 0.7935 lr 4.29e-05
+[2026-11-10 08:42:05] epoch 3.0 | train_loss(bce_jaccard) 0.7942 bce 0.3125 acc 0.4609 macroF1 0.5885 score 0.5918 | val_loss 0.3754 acc 0.3933 macroF1 0.5324 score 0.5307 | last-step acc 0.4889 macroF1 0.6335 score 0.6418 | empty 0.023 | train 4270s val 859s | peak mem 19.7GB
+[2026-11-10 08:42:05]   val F1 고열=0.616 구토=0.481 두통=0.448 복통=0.644 어지러움=0.562 열상=0.761 오심=0.171 전신쇠약=0.527 호흡곤란=0.582
+[2026-11-10 08:58:47] epoch 4 iter 200/3456 train_loss 0.6784 lr 4.13e-05
+[2026-11-10 09:16:11] epoch 4 iter 400/3456 train_loss 0.6856 lr 4.01e-05
+[2026-11-10 09:32:59] epoch 4 iter 600/3456 train_loss 0.6823 lr 3.89e-05
+[2026-11-10 09:49:36] epoch 4 iter 800/3456 train_loss 0.6808 lr 3.77e-05
+[2026-11-10 10:09:20] epoch 3.25 | train_loss(bce_jaccard) 0.6778 bce 0.2636 acc 0.5179 macroF1 0.6632 score 0.6505 | val_loss 0.3928 acc 0.3870 macroF1 0.5317 score 0.5270 | last-step acc 0.4818 macroF1 0.6318 score 0.6358 | empty 0.022 | train 4377s val 859s | peak mem 19.7GB
+[2026-11-10 10:09:20]   val F1 고열=0.609 구토=0.477 두통=0.440 복통=0.645 어지러움=0.559 열상=0.760 오심=0.194 전신쇠약=0.523 호흡곤란=0.578
+[2026-11-10 10:20:33] epoch 4 iter 1000/3456 train_loss 0.7019 lr 3.64e-05
+[2026-11-10 10:36:43] epoch 4 iter 1200/3456 train_loss 0.6982 lr 3.52e-05
+[2026-11-10 10:53:27] epoch 4 iter 1400/3456 train_loss 0.6848 lr 3.40e-05
+[2026-11-10 11:09:49] epoch 4 iter 1600/3456 train_loss 0.6839 lr 3.27e-05
+[2026-11-10 11:34:41] epoch 3.5 | train_loss(bce_jaccard) 0.6837 bce 0.2675 acc 0.5275 macroF1 0.6530 score 0.6483 | val_loss 0.4035 acc 0.3844 macroF1 0.5295 score 0.5247 | last-step acc 0.4777 macroF1 0.6309 score 0.6335 | empty 0.021 | train 4261s val 860s | peak mem 19.7GB
+[2026-11-10 11:34:41]   val F1 고열=0.606 구토=0.477 두통=0.431 복통=0.644 어지러움=0.556 열상=0.758 오심=0.198 전신쇠약=0.520 호흡곤란=0.577
+[2026-11-10 11:40:30] epoch 4 iter 1800/3456 train_loss 0.6512 lr 3.15e-05
+[2026-11-10 11:57:25] epoch 4 iter 2000/3456 train_loss 0.6571 lr 3.03e-05
+[2026-11-10 12:14:06] epoch 4 iter 2200/3456 train_loss 0.6576 lr 2.90e-05
+[2026-11-10 12:30:48] epoch 4 iter 2400/3456 train_loss 0.6610 lr 2.78e-05
+[2026-11-10 13:00:57] epoch 3.75 | train_loss(bce_jaccard) 0.6670 bce 0.2586 acc 0.5286 macroF1 0.6617 score 0.6581 | val_loss 0.4118 acc 0.3831 macroF1 0.5278 score 0.5235 | last-step acc 0.4748 macroF1 0.6287 score 0.6296 | empty 0.017 | train 4315s val 861s | peak mem 19.7GB
+[2026-11-10 13:00:57]   val F1 고열=0.605 구토=0.474 두통=0.422 복통=0.640 어지러움=0.555 열상=0.757 오심=0.210 전신쇠약=0.513 호흡곤란=0.574
+[2026-11-10 13:00:57] early stopping: 8회 연속 개선 없음 (best epoch 1.75, val_score 0.5393)
+[2026-11-10 13:12:55] test (best epoch 1.75) | 통화 3638 | loss 0.3601 acc 0.3890 macroF1 0.5315 score 0.5304 | last-step macroF1 0.6358 score 0.6427 | empty 0.018
+[2026-11-10 13:12:55]   test F1 고열=0.628 구토=0.460 두통=0.458 복통=0.636 어지러움=0.541 열상=0.774 오심=0.171 전신쇠약=0.521 호흡곤란=0.593
+[2026-11-10 13:12:55] 종료 | best epoch 1.75 | best val_score 0.5393

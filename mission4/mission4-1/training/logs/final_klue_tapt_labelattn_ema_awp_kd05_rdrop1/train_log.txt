@@ -1,0 +1,105 @@
+[2026-11-16 18:38:10] bos 0 sep 2 pad 1 | BertTokenizer
+[2026-11-16 18:38:46] args {"train": "C:\\Users\\User\\Desktop\\wavvec\\Mission4\\prepared\\text\\train_full.jsonl", "val": "C:\\Users\\User\\Desktop\\wavvec\\Mission4\\prepared\\text\\dev.jsonl", "test": "C:\\Users\\User\\Desktop\\wavvec\\Mission4\\prepared\\text\\validation.jsonl", "pretrained": "ckpt/pretrained/klue-roberta-large-tapt", "out_dir": "D:\\Mission4_ckpt\\final_klue_tapt_labelattn_ema_awp_kd05_rdrop1", "epochs": "30", "patience": "10", "batch_size": "8", "grad_accum": "4", "prefixes_per_call": "4", "loss": "bce_jaccard", "focal_gamma": "2.0", "jaccard_weight": "1.0", "lr": "1e-05", "weight_decay": "0.01", "warmup_ratio": "0.06", "dropout": "0.1", "head": "label_attn", "head_lr": "0.0001", "max_len": "512", "val_max_tokens": "32768", "num_workers": "4", "seed": "42", "device": "cuda:1", "pos_weight": "none", "pos_weight_classes": "", "asl": "", "atleast1": "1.0", "loss_classes": "", "select_metric": "score", "oversample": "", "oversample_calls": "", "limit_calls": "0", "evals_per_epoch": "4", "ema": "0.999", "awp_lr": "1.0", "awp_eps": "0.001", "awp_start": "0.0", "rdrop": "1.0", "snapshot_k": "0", "snapshot_dir": "None", "swa_start": "-1.0", "llrd": "1.0", "reinit_layers": "0", "msd": "1", "soft_targets": "D:\\Mission4_ckpt\\kd_teacher_klue_full\\spec.json", "soft_alpha": "0.5", "final_epoch": "2.75"}
+[2026-11-16 18:38:46] 토큰화 완료 36s | train 통화 29199 | 최종 모드: dev 평가 없음, epoch 2.75 지점 저장
+[2026-11-16 18:38:46] train 클래스 빈도 {'고열': 5185, '구토': 4463, '두통': 2905, '복통': 6771, '어지러움': 6334, '열상': 3465, '오심': 3341, '전신쇠약': 5310, '호흡곤란': 3927}
+[2026-11-16 18:38:55] 증류 교사 D:\Mission4_ckpt\kd_teacher_klue_full\spec.json | alpha 0.5 | 교사 확률 평균 {'고열': 0.20600000023841858, '구토': 0.15000000596046448, '두통': 0.09200000017881393, '복통': 0.28600001335144043, '어지러움': 0.2770000100135803, '열상': 0.13899999856948853, '오심': 0.08799999952316284, '전신쇠약': 0.25200000405311584, '호흡곤란': 0.16899999976158142}
+[2026-11-16 18:38:55] val prefix 수 889327
+[2026-11-16 18:38:59] 헤드 label_attn | 헤드 학습률 0.0001
+[2026-11-16 18:38:59] 손실 bce_jaccard | asl None | atleast1 1.0 | loss_classes 전체 | best 선택 기준 score
+[2026-11-16 18:38:59] epoch당 학습 prefix 116792 | optimizer step/epoch 3650 | 총 step 109500
+[2026-11-16 18:38:59] EMA decay 0.999 | AWP lr 1.0 eps 0.001 시작 step 0 | R-Drop 1.0
+[2026-11-16 18:38:59] dev 평가 epoch당 4회 | patience 10 (평가 횟수 단위)
+[2026-11-16 18:42:45] epoch 1 iter 500/14599 train_loss 1.5426 lr 1.90e-06
+[2026-11-16 18:46:17] epoch 1 iter 1000/14599 train_loss 1.4941 lr 3.81e-06
+[2026-11-16 18:49:46] epoch 1 iter 1500/14599 train_loss 1.4602 lr 5.71e-06
+[2026-11-16 18:53:17] epoch 1 iter 2000/14599 train_loss 1.4411 lr 7.61e-06
+[2026-11-16 18:56:48] epoch 1 iter 2500/14599 train_loss 1.4278 lr 9.51e-06
+[2026-11-16 19:00:20] epoch 1 iter 3000/14599 train_loss 1.3904 lr 1.14e-05
+[2026-11-16 19:03:50] epoch 1 iter 3500/14599 train_loss 1.3332 lr 1.33e-05
+[2026-11-16 19:04:54] epoch 0.25 (step 913) | train_loss(bce_jaccard) 1.3164 bce 0.4872 | train 1554s
+[2026-11-16 19:07:19] epoch 1 iter 4000/14599 train_loss 0.9034 lr 1.52e-05
+[2026-11-16 19:10:52] epoch 1 iter 4500/14599 train_loss 0.8785 lr 1.71e-05
+[2026-11-16 19:14:22] epoch 1 iter 5000/14599 train_loss 0.8715 lr 1.90e-05
+[2026-11-16 19:17:56] epoch 1 iter 5500/14599 train_loss 0.8695 lr 2.09e-05
+[2026-11-16 19:21:29] epoch 1 iter 6000/14599 train_loss 0.8585 lr 2.28e-05
+[2026-11-16 19:25:04] epoch 1 iter 6500/14599 train_loss 0.8531 lr 2.47e-05
+[2026-11-16 19:28:35] epoch 1 iter 7000/14599 train_loss 0.8482 lr 2.66e-05
+[2026-11-16 19:30:42] epoch 0.5 (step 1825) | train_loss(bce_jaccard) 0.8445 bce 0.3132 | train 1548s
+[2026-11-16 19:32:09] epoch 1 iter 7500/14599 train_loss 0.7764 lr 2.85e-05
+[2026-11-16 19:35:44] epoch 1 iter 8000/14599 train_loss 0.7930 lr 3.04e-05
+[2026-11-16 19:39:17] epoch 1 iter 8500/14599 train_loss 0.7938 lr 3.23e-05
+[2026-11-16 19:42:51] epoch 1 iter 9000/14599 train_loss 0.7971 lr 3.42e-05
+[2026-11-16 19:46:22] epoch 1 iter 9500/14599 train_loss 0.8010 lr 3.61e-05
+[2026-11-16 19:49:55] epoch 1 iter 10000/14599 train_loss 0.8011 lr 3.81e-05
+[2026-11-16 19:53:25] epoch 1 iter 10500/14599 train_loss 0.8014 lr 4.00e-05
+[2026-11-16 19:56:35] epoch 0.75 (step 2738) | train_loss(bce_jaccard) 0.8052 bce 0.3072 | train 1553s
+[2026-11-16 19:56:56] epoch 1 iter 11000/14599 train_loss 0.7237 lr 4.19e-05
+[2026-11-16 20:00:26] epoch 1 iter 11500/14599 train_loss 0.7928 lr 4.38e-05
+[2026-11-16 20:04:00] epoch 1 iter 12000/14599 train_loss 0.7913 lr 4.57e-05
+[2026-11-16 20:07:31] epoch 1 iter 12500/14599 train_loss 0.7932 lr 4.76e-05
+[2026-11-16 20:10:57] epoch 1 iter 13000/14599 train_loss 0.7966 lr 4.95e-05
+[2026-11-16 20:14:26] epoch 1 iter 13500/14599 train_loss 0.7977 lr 5.14e-05
+[2026-11-16 20:17:57] epoch 1 iter 14000/14599 train_loss 0.7949 lr 5.33e-05
+[2026-11-16 20:21:28] epoch 1 iter 14500/14599 train_loss 0.7944 lr 5.52e-05
+[2026-11-16 20:22:09] epoch 1.0 (step 3650) | train_loss(bce_jaccard) 0.7940 bce 0.3051 | train 1534s
+[2026-11-16 20:26:06] epoch 2 iter 500/14599 train_loss 0.7899 lr 5.75e-05
+[2026-11-16 20:29:34] epoch 2 iter 1000/14599 train_loss 0.8066 lr 5.94e-05
+[2026-11-16 20:33:06] epoch 2 iter 1500/14599 train_loss 0.7990 lr 6.13e-05
+[2026-11-16 20:36:39] epoch 2 iter 2000/14599 train_loss 0.7899 lr 6.32e-05
+[2026-11-16 20:40:11] epoch 2 iter 2500/14599 train_loss 0.7885 lr 6.51e-05
+[2026-11-16 20:43:47] epoch 2 iter 3000/14599 train_loss 0.7872 lr 6.70e-05
+[2026-11-16 20:47:15] epoch 2 iter 3500/14599 train_loss 0.7872 lr 6.89e-05
+[2026-11-16 20:48:19] epoch 1.25 (step 4563) | train_loss(bce_jaccard) 0.7853 bce 0.3033 | train 1569s
+[2026-11-16 20:50:47] epoch 2 iter 4000/14599 train_loss 0.7924 lr 7.08e-05
+[2026-11-16 20:54:16] epoch 2 iter 4500/14599 train_loss 0.7882 lr 7.27e-05
+[2026-11-16 20:57:48] epoch 2 iter 5000/14599 train_loss 0.7855 lr 7.46e-05
+[2026-11-16 21:01:21] epoch 2 iter 5500/14599 train_loss 0.7838 lr 7.65e-05
+[2026-11-16 21:04:50] epoch 2 iter 6000/14599 train_loss 0.7838 lr 7.84e-05
+[2026-11-16 21:08:21] epoch 2 iter 6500/14599 train_loss 0.7817 lr 8.03e-05
+[2026-11-16 21:11:55] epoch 2 iter 7000/14599 train_loss 0.7793 lr 8.22e-05
+[2026-11-16 21:14:01] epoch 1.5 (step 5475) | train_loss(bce_jaccard) 0.7798 bce 0.3019 | train 1542s
+[2026-11-16 21:15:25] epoch 2 iter 7500/14599 train_loss 0.7625 lr 8.41e-05
+[2026-11-16 21:18:55] epoch 2 iter 8000/14599 train_loss 0.7838 lr 8.60e-05
+[2026-11-16 21:22:26] epoch 2 iter 8500/14599 train_loss 0.7842 lr 8.79e-05
+[2026-11-16 21:26:00] epoch 2 iter 9000/14599 train_loss 0.7863 lr 8.98e-05
+[2026-11-16 21:29:29] epoch 2 iter 9500/14599 train_loss 0.7825 lr 9.17e-05
+[2026-11-16 21:32:58] epoch 2 iter 10000/14599 train_loss 0.7848 lr 9.36e-05
+[2026-11-16 21:36:26] epoch 2 iter 10500/14599 train_loss 0.7824 lr 9.55e-05
+[2026-11-16 21:39:39] epoch 1.75 (step 6388) | train_loss(bce_jaccard) 0.7823 bce 0.3038 | train 1538s
+[2026-11-16 21:40:00] epoch 2 iter 11000/14599 train_loss 0.7374 lr 9.74e-05
+[2026-11-16 21:43:31] epoch 2 iter 11500/14599 train_loss 0.7711 lr 9.93e-05
+[2026-11-16 21:47:05] epoch 2 iter 12000/14599 train_loss 0.7624 lr 9.99e-05
+[2026-11-16 21:50:37] epoch 2 iter 12500/14599 train_loss 0.7622 lr 9.98e-05
+[2026-11-16 21:54:11] epoch 2 iter 13000/14599 train_loss 0.7624 lr 9.97e-05
+[2026-11-16 21:57:40] epoch 2 iter 13500/14599 train_loss 0.7629 lr 9.96e-05
+[2026-11-16 22:01:08] epoch 2 iter 14000/14599 train_loss 0.7649 lr 9.94e-05
+[2026-11-16 22:04:40] epoch 2 iter 14500/14599 train_loss 0.7669 lr 9.93e-05
+[2026-11-16 22:05:21] epoch 2.0 (step 7300) | train_loss(bce_jaccard) 0.7658 bce 0.2973 | train 1542s
+[2026-11-16 22:09:06] epoch 3 iter 500/14599 train_loss 0.7845 lr 9.92e-05
+[2026-11-16 22:12:37] epoch 3 iter 1000/14599 train_loss 0.7709 lr 9.90e-05
+[2026-11-16 22:16:06] epoch 3 iter 1500/14599 train_loss 0.7701 lr 9.89e-05
+[2026-11-16 22:19:40] epoch 3 iter 2000/14599 train_loss 0.7673 lr 9.88e-05
+[2026-11-16 22:23:15] epoch 3 iter 2500/14599 train_loss 0.7657 lr 9.87e-05
+[2026-11-16 22:26:44] epoch 3 iter 3000/14599 train_loss 0.7666 lr 9.86e-05
+[2026-11-16 22:30:16] epoch 3 iter 3500/14599 train_loss 0.7662 lr 9.84e-05
+[2026-11-16 22:31:20] epoch 2.25 (step 8213) | train_loss(bce_jaccard) 0.7659 bce 0.2975 | train 1558s
+[2026-11-16 22:33:47] epoch 3 iter 4000/14599 train_loss 0.7318 lr 9.83e-05
+[2026-11-16 22:37:14] epoch 3 iter 4500/14599 train_loss 0.7413 lr 9.82e-05
+[2026-11-16 22:40:46] epoch 3 iter 5000/14599 train_loss 0.7541 lr 9.81e-05
+[2026-11-16 22:44:15] epoch 3 iter 5500/14599 train_loss 0.7561 lr 9.80e-05
+[2026-11-16 22:47:43] epoch 3 iter 6000/14599 train_loss 0.7598 lr 9.78e-05
+[2026-11-16 22:51:19] epoch 3 iter 6500/14599 train_loss 0.7601 lr 9.77e-05
+[2026-11-16 22:54:51] epoch 3 iter 7000/14599 train_loss 0.7597 lr 9.76e-05
+[2026-11-16 22:56:57] epoch 2.5 (step 9125) | train_loss(bce_jaccard) 0.7613 bce 0.2962 | train 1537s
+[2026-11-16 22:58:21] epoch 3 iter 7500/14599 train_loss 0.7769 lr 9.75e-05
+[2026-11-16 23:01:53] epoch 3 iter 8000/14599 train_loss 0.7600 lr 9.73e-05
+[2026-11-16 23:05:24] epoch 3 iter 8500/14599 train_loss 0.7563 lr 9.72e-05
+[2026-11-16 23:08:59] epoch 3 iter 9000/14599 train_loss 0.7569 lr 9.71e-05
+[2026-11-16 23:12:29] epoch 3 iter 9500/14599 train_loss 0.7570 lr 9.70e-05
+[2026-11-16 23:16:03] epoch 3 iter 10000/14599 train_loss 0.7567 lr 9.69e-05
+[2026-11-16 23:19:36] epoch 3 iter 10500/14599 train_loss 0.7560 lr 9.67e-05
+[2026-11-16 23:22:50] epoch 2.75 (step 10038) | train_loss(bce_jaccard) 0.7550 bce 0.2935 | train 1552s
+[2026-11-16 23:22:54] 최종 모드: epoch 2.75 가중치 저장 -> best.pt
+[2026-11-16 23:27:34] test (best epoch 2.75) | 통화 3638 | loss 0.4030 acc 0.3582 macroF1 0.5225 score 0.5291 | last-step macroF1 0.6263 score 0.6339 | empty 0.000
+[2026-11-16 23:27:34]   test F1 고열=0.620 구토=0.466 두통=0.431 복통=0.619 어지러움=0.514 열상=0.768 오심=0.193 전신쇠약=0.515 호흡곤란=0.576
+[2026-11-16 23:27:34] 종료 | best epoch 2.75 | best val_score -1.0000
