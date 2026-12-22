@@ -1,0 +1,25 @@
+{
+ "members": [
+  "klue_roberta_w3",
+  "klue_roberta_asl_mc3f",
+  "koelectra_small_sw2",
+  "kcelectra_v2_asl",
+  "klue_roberta_asl_s43",
+  "lyb_large_early4"
+ ],
+ "T": {
+  "klue_roberta_w3": 0.9999999999999999,
+  "klue_roberta_asl": 0.5,
+  "koelectra_small_sw2": 0.9999999999999999,
+  "kcelectra_v2_asl": 0.6,
+  "klue_roberta_asl_s43": 0.5,
+  "lyb_large_early4": 1.2999999999999998,
+  "klue_roberta_asl_mc3f": 0.46
+ },
+ "c": [
+  0.084,
+  0.088,
+  0.096
+ ],
+ "note": "asl 멤버는 TTA(v0, v1, MC dropout 시드 0,1,2) 5개 확률 평균. 정지 모델은 동결 파일."
+}
